@@ -1,0 +1,202 @@
+export type GameType =
+  | "rpgm_mv"
+  | "rpgm_mz"
+  | "rpgm_xp"
+  | "rpgm_vx"
+  | "rpgm_vxace"
+  | "renpy"
+  | "html"
+  | "flash"
+  | "tyrano"
+  | "construct"
+  | "electron";
+
+export interface GameTypeInfo {
+  id: GameType;
+  label: string;
+  short: string;
+  color: string;
+  /** 브라우저에서 바로 실행할 수 있는 엔진인지 */
+  runnable: boolean;
+  hint?: string;
+}
+
+export const GAME_TYPES: GameTypeInfo[] = [
+  { id: "rpgm_mv", label: "RPG Maker MV", short: "MV", color: "#7c4dff", runnable: true },
+  { id: "rpgm_mz", label: "RPG Maker MZ", short: "MZ", color: "#536dfe", runnable: true },
+  {
+    id: "rpgm_xp",
+    label: "RPG Maker XP",
+    short: "XP",
+    color: "#c2410c",
+    runnable: false,
+    hint: "첨부 RPGMPlugin처럼 Android native mkxp/Ruby 런타임이 필요한 형식이라 브라우저에서는 실행할 수 없습니다. 파일 보관·설정·내보내기는 지원합니다.",
+  },
+  {
+    id: "rpgm_vx",
+    label: "RPG Maker VX",
+    short: "VX",
+    color: "#0f766e",
+    runnable: false,
+    hint: "Android native mkxp/Ruby 런타임이 필요해 브라우저에서는 실행할 수 없습니다. 파일 보관·설정·내보내기는 지원합니다.",
+  },
+  {
+    id: "rpgm_vxace",
+    label: "RPG Maker VX Ace",
+    short: "VXA",
+    color: "#15803d",
+    runnable: false,
+    hint: "Android native mkxp/Ruby 런타임이 필요해 브라우저에서는 실행할 수 없습니다. 파일 보관·설정·내보내기는 지원합니다.",
+  },
+  {
+    id: "renpy",
+    label: "Ren'Py",
+    short: "RPY",
+    color: "#b91c1c",
+    runnable: false,
+    hint: "Python 기반 Ren'Py 엔진이 필요해 브라우저에서는 실행할 수 없습니다. (JoiPlay Android 앱에서 실행하세요)",
+  },
+  { id: "html", label: "HTML", short: "HTML", color: "#0284c7", runnable: true },
+  { id: "tyrano", label: "TyranoBuilder", short: "TYR", color: "#be185d", runnable: true },
+  { id: "construct", label: "Construct 2/3", short: "C2/3", color: "#047857", runnable: true },
+  { id: "flash", label: "Flash", short: "SWF", color: "#dc2626", runnable: true },
+  { id: "electron", label: "Electron / NW.js", short: "NW", color: "#4338ca", runnable: true },
+];
+
+export function gameTypeInfo(type: GameType): GameTypeInfo {
+  return GAME_TYPES.find((t) => t.id === type) ?? GAME_TYPES.find((t) => t.id === "html")!;
+}
+
+export interface Game {
+  id: string;
+  packageId?: string;
+  name: string;
+  version: string;
+  type: GameType;
+  /** 게임 루트 기준 실행 파일 상대 경로 (예: www/index.html, game.exe) */
+  execPath: string;
+  /** 게임 루트 폴더 안에서의 기본 디렉터리 (보통 "") */
+  baseDir: string;
+  icon?: string;
+  description?: string;
+  addedAt: number;
+  updatedAt: number;
+  lastPlayedAt?: number;
+  playCount: number;
+  totalSize: number;
+  fileCount: number;
+  demo?: boolean;
+  /** 개별 게임 설정 오버라이드 */
+  settings?: SettingsPatch;
+}
+
+export interface FileRecord {
+  key: string;
+  gameId: string;
+  path: string;
+  size: number;
+  mtime: number;
+  data: Blob;
+}
+
+export type ThemeMode = "system" | "wallpaper" | "day" | "night" | "amoled";
+export type LayoutMode = "grid_small" | "grid_large" | "list";
+export type SortMode = "none" | "name" | "date" | "popularity";
+export type WebGLMode = "auto" | "on" | "off";
+
+export type PadButton =
+  | "up"
+  | "down"
+  | "left"
+  | "right"
+  | "a"
+  | "b"
+  | "c"
+  | "x"
+  | "y"
+  | "z"
+  | "l"
+  | "r"
+  | "start"
+  | "select";
+
+export interface AppSettings {
+  theme: ThemeMode;
+  primaryColor: string;
+  autoCloseGames: boolean;
+  autoCloseMinutes: number;
+  enableCheats: boolean;
+  lockScreen: boolean;
+  lockPassword: string;
+  experimental: boolean;
+  contentFilter: boolean;
+  layout: LayoutMode;
+  disableAnimations: boolean;
+  gamepad: {
+    hidden: boolean;
+    diagonal: boolean;
+    opacity: number; // 10..100
+    size: number; // 70..130 (%)
+    mapping: Record<PadButton, string>; // KeyboardEvent.code
+    swapButtons: boolean;
+  };
+  html: {
+    useHttpServer: boolean;
+    nwjsApi: boolean;
+    webgl: WebGLMode;
+    desktopMode: boolean;
+    externalModules: boolean;
+  };
+  rpg: {
+    debugLogs: boolean;
+    customFont: string;
+    smoothScaling: boolean;
+    vsync: boolean;
+    frameSkip: boolean;
+    fastForwardSpeed: number; // 1..8
+    solidFonts: boolean;
+    fontScale: number; // 80..200 (%)
+    copyText: boolean;
+    downscaleLargeBitmaps: boolean;
+    windowSize: string; // "auto" | "816x624" | ...
+    useWebGL2: boolean;
+    usePixi5: boolean;
+    pathCache: boolean;
+    postloadScripts: boolean;
+  };
+  renpy: {
+    autoSave: boolean;
+    hwVideo: boolean;
+    usePhoneVariant: boolean;
+    vsync: boolean;
+    lessMemory: boolean;
+    lessUpdates: boolean;
+    modelBased: boolean;
+    recompile: boolean;
+  };
+  rpgOld: {
+    useRuby18: boolean;
+    pFixes: boolean;
+    inputOverrides: boolean;
+    tilemapFix: boolean;
+    disableAutotileAnim: boolean;
+    mapOptimizer: boolean;
+    pokemonInputFix: boolean;
+  };
+  ruffle: {
+    renderBackend: "opengl" | "vulkan" | "canvas";
+    quality: "low" | "medium" | "high" | "best";
+    scaleMode: "showAll" | "exactFit" | "noBorder";
+    letterbox: "visible" | "hidden" | "off";
+  };
+  filter: {
+    search: string;
+    types: GameType[]; // 빈 배열 = All
+    sort: SortMode;
+  };
+}
+
+export type DeepPartial<T> = {
+  [K in keyof T]?: T[K] extends object ? DeepPartial<T[K]> : T[K];
+};
+export type SettingsPatch = DeepPartial<AppSettings>;
