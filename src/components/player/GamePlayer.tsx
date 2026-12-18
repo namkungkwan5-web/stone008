@@ -5,6 +5,7 @@ import { IconButton } from "../common";
 import { CheatPanel, LogsPanel, PanelHead, type Ev } from "./SidePanel";
 import { usePhysicalGamepad, VirtualGamepad } from "./VirtualGamepad";
 import { FlashPlayer } from "./FlashPlayer";
+import { LegacyRpgPlayer } from "./LegacyRpgPlayer";
 import { downloadBlob } from "../../lib/media";
 import type { LogEntry, PendingEval } from "./types";
 
@@ -40,11 +41,18 @@ export function GamePlayer() {
   const lastActivity = useRef(Date.now());
   const barTimer = useRef<number>(0);
   const isFlash = !!player?.flash;
-  const isRPG = game ? game.type.startsWith("rpgm_mv") || game.type === "rpgm_mz" : false;
+  const isLegacyRpg = game ? game.type === "rpgm_xp" || game.type === "rpgm_vx" || game.type === "rpgm_vxace" : false;
+  const isRPG = game ? game.type.startsWith("rpgm_") : false;
 
   const pushLog = useCallback((level: LogEntry["level"], text: string) => {
     setLogs((l) => [...l.slice(-499), { level, text, at: Date.now() }]);
   }, []);
+
+  const onLegacyReady = useCallback(() => setStatus("준비 완료"), []);
+  const onLegacyError = useCallback((message: string) => {
+    setStatus("실행 실패");
+    pushLog("error", message);
+  }, [pushLog]);
 
   const touch = useCallback(() => {
     lastActivity.current = Date.now();
@@ -270,7 +278,9 @@ export function GamePlayer() {
 
   return (
     <div className={"player" + (barVisible ? "" : " immersive")} ref={rootRef} onPointerDown={touch}>
-      {isFlash && player.flash ? (
+      {isLegacyRpg && game ? (
+        <LegacyRpgPlayer game={game} onReady={onLegacyReady} onError={onLegacyError} />
+      ) : isFlash && player.flash ? (
         <FlashPlayer url={player.url} ruffle={s.ruffle} />
       ) : (
         <iframe
