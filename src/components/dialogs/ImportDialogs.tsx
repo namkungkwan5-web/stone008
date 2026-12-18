@@ -10,6 +10,7 @@ import { makeIconDataUrl, placeholderIcon, safeFileName } from "../../lib/media"
 import { GAME_TYPES, gameTypeInfo, type GameType } from "../../lib/types";
 import { formatBytes } from "../../lib/vfs";
 import { FileBrowser, idbSource } from "../filebrowser/FileBrowser";
+import { DirectorySource, verifyDirectoryPermission } from "../../lib/directory";
 
 type Entries = { path: string; file: Blob }[];
 
@@ -170,6 +171,7 @@ export function AddGameDialog() {
   const dirRef = useRef<HTMLInputElement>(null);
   const [step, setStep] = useState(0);
   const [entries, setEntries] = useState<Entries | null>(null);
+  const [linkedHandle, setLinkedHandle] = useState<FileSystemDirectoryHandle | null>(null);
   const [folderName, setFolderName] = useState("");
   const [execs, setExecs] = useState<string[]>([]);
   const [type, setType] = useState<GameType>("html");
@@ -218,16 +220,48 @@ export function AddGameDialog() {
     }
   };
 
+  const connectDirectory = async () => {
+    const picker = (window as Window & { showDirectoryPicker?: () => Promise<FileSystemDirectoryHandle> }).showDirectoryPicker;
+    if (!picker) {
+      setError("이 브라우저는 직접 폴더 연결을 지원하지 않습니다. Chrome/Edge에서 사용하세요.");
+      return;
+    }
+    setBusy(true);
+    setError("");
+    try {
+      const handle = await picker();
+      if (!(await verifyDirectoryPermission(handle))) throw new Error("게임 폴더 접근 권한이 필요합니다.");
+      const src = new DirectorySource(handle);
+      const det = await detectGame(src, handle.name);
+      const ex = await findExecutables(src);
+      setEntries(null);
+      setLinkedHandle(handle);
+      setFolderName(handle.name);
+      setExecs(ex);
+      setType(det.type);
+      setExecPath(det.execPath);
+      setName(det.name || handle.name);
+      setVersion(det.version || "");
+      setIcon(det.iconPath ? await iconFromBlob((await src.blob(det.iconPath)) ?? undefined) : undefined);
+      setStep(1);
+    } catch (e) {
+      if ((e as DOMException).name !== "AbortError") setError(String((e as Error).message || e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const finish = async () => {
-    if (!entries || !name.trim()) return;
+    if ((!entries && !linkedHandle) || !name.trim()) return;
     setBusy(true);
     try {
-      const game = await importFolder(entries, {
+      const game = await importFolder(entries ?? [], {
         name: name.trim(),
         version: version.trim(),
         type,
         execPath,
         icon,
+        directoryHandle: linkedHandle ?? undefined,
       });
       addGame(game);
       closeDialog();
@@ -316,6 +350,10 @@ export function AddGameDialog() {
             <p style={{ fontSize: 12.5, color: "var(--on-surface-variant)" }}>
               Tip: 압축 파일(ZIP/RAR/7Z/TAR)로 받았다면 <b>압축 파일 가져오기</b>를 사용하세요.
             </p>
+            <button type="button" className="text-btn tonal" onClick={connectDirectory} disabled={busy} style={{ width: "100%", marginTop: 10 }}>
+              <FolderOpen size={16} /> Chrome에서 게임 폴더 직접 연결
+            </button>
+            <p style={{ fontSize: 12, color: "var(--on-surface-variant)", marginBottom: 0 }}>대용량 게임은 브라우저 저장소에 복사하지 않고 휴대폰/PC 폴더에서 직접 읽습니다.</p>
           </>
         )}
         {step === 1 && (

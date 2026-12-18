@@ -16,6 +16,7 @@
     "idb": "8.0.4",
     "libarchive.js": "2.0.2",
     "lucide-react": "0.545.0",
+    "nostalgist": "^0.23.0",
     "react": "19.1.0",
     "react-dom": "19.1.0",
     "zustand": "5.0.8"

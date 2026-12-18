@@ -104,6 +104,31 @@ async function kvPut(key, value) {
   await idbReq((d) => d.transaction("kv", "readwrite").objectStore("kv").put({ key, value }));
 }
 
+async function directoryHandleGet(gameId) {
+  return kvGet(`directory-handle:${gameId}`);
+}
+
+async function handleFileAt(root, path) {
+  let current = root;
+  const parts = path.replace(/^\/+/, "").split("/").filter(Boolean);
+  const name = parts.pop();
+  if (!name) return null;
+  for (const part of parts) current = await current.getDirectoryHandle(part);
+  const fileHandle = await current.getFileHandle(name);
+  const file = await fileHandle.getFile();
+  return { path, size: file.size, mtime: file.lastModified, data: file };
+}
+
+async function directoryFileGet(gameId, path) {
+  const handle = await directoryHandleGet(gameId);
+  if (!handle) return null;
+  try {
+    return await handleFileAt(handle, path);
+  } catch {
+    return null;
+  }
+}
+
 async function filePut(rec) {
   await idbReq((d) => d.transaction("files", "readwrite").objectStore("files").put(rec));
 }
@@ -113,6 +138,28 @@ async function fileDelete(key) {
 }
 
 async function listDir(gameId, dir) {
+  const game = await gameGet(gameId);
+  if (game && game.storageMode === "directory") {
+    const handle = await directoryHandleGet(gameId);
+    if (handle) {
+      const entries = new Set();
+      const files = [];
+      let current = handle;
+      try {
+        for (const part of dir.split("/").filter(Boolean)) current = await current.getDirectoryHandle(part);
+        for await (const [name, child] of current.entries()) {
+          entries.add(name);
+          if (child.kind === "file") {
+            const f = await child.getFile();
+            files.push({ name, size: f.size, mtime: f.lastModified });
+          }
+        }
+        return { entries: Array.from(entries).sort(), files };
+      } catch {
+        // 권한이 철회됐거나 폴더가 변경된 경우 IndexedDB 경로로 계속 시도한다.
+      }
+    }
+  }
   const d = await openDb();
   return new Promise((resolve, reject) => {
     const out = new Set();
@@ -272,10 +319,14 @@ async function lookup(gameId, path) {
   const p = path.replace(/^\/+/, "");
   const direct = await fileGet(`${gameId}|${p.toLowerCase()}`);
   if (direct) return direct;
+  const linked = await directoryFileGet(gameId, p);
+  if (linked) return linked;
   const alt = p.replace(/\.[a-z0-9]+$/i, (m) => m.toLowerCase());
   if (alt !== p) {
     const r = await fileGet(`${gameId}|${alt.toLowerCase()}`);
     if (r) return r;
+    const linkedAlt = await directoryFileGet(gameId, alt);
+    if (linkedAlt) return linkedAlt;
   }
   return null;
 }

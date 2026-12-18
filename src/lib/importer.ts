@@ -4,6 +4,7 @@ import { extractArchive, type ExtractProgress } from "./archive";
 import { makeIconDataUrl, placeholderIcon } from "./media";
 import { isJunkPath, joinPath, normalizePath } from "./vfs";
 import type { Game, GameType } from "./types";
+import { DirectorySource, saveDirectoryHandle } from "./directory";
 
 export const JGP_META_PATH = ".joiplay/package.json";
 
@@ -201,16 +202,18 @@ export async function findExecutables(src: FileSource): Promise<string[]> {
 /** 폴더를 게임으로 추가 (JoiPlay "Add Game") */
 export async function importFolder(
   entries: { path: string; file: Blob }[],
-  opts: { execPath?: string; name: string; version: string; type?: GameType; icon?: string; root?: string },
+  opts: { execPath?: string; name: string; version: string; type?: GameType; icon?: string; root?: string; directoryHandle?: FileSystemDirectoryHandle },
 ): Promise<Game> {
   const gameId = newGameId();
   const rebased = rebaseEntries(entries, opts.root ?? "");
-  if (!rebased.length) throw new Error("게임 폴더에 파일이 없습니다.");
+  if (!rebased.length && !opts.directoryHandle) throw new Error("게임 폴더에 파일이 없습니다.");
   try {
-    for (let i = 0; i < rebased.length; i += 80) {
-      await putFiles(gameId, rebased.slice(i, i + 80).map((e) => ({ path: e.path, data: e.file })));
+    if (!opts.directoryHandle) {
+      for (let i = 0; i < rebased.length; i += 80) {
+        await putFiles(gameId, rebased.slice(i, i + 80).map((e) => ({ path: e.path, data: e.file })));
+      }
     }
-    const src = new IdbSource(gameId);
+    const src = opts.directoryHandle ? new DirectorySource(opts.directoryHandle) : new IdbSource(gameId);
     let type = opts.type;
     let execPath = opts.execPath ? normalizePath(opts.execPath).toLowerCase() : "";
     let autoIcon: string | undefined;
@@ -219,12 +222,13 @@ export async function importFolder(
       type = type ?? det.type;
       execPath = execPath || det.execPath.toLowerCase();
       if (det.iconPath) {
-        const rec = await getFile(gameId, det.iconPath);
-        if (rec) autoIcon = await iconFromBlob(rec.data);
+        const rec = opts.directoryHandle ? await new DirectorySource(opts.directoryHandle).blob(det.iconPath) : (await getFile(gameId, det.iconPath))?.data;
+        if (rec) autoIcon = await iconFromBlob(rec);
       }
     }
     const realExec = (await src.list()).find((p) => p.toLowerCase() === execPath) ?? opts.execPath ?? "";
-    const usage = await gameUsage(gameId);
+    const paths = await src.list();
+    const usage = opts.directoryHandle ? { totalSize: 0, fileCount: paths.length } : await gameUsage(gameId);
     const now = Date.now();
     const game: Game = {
       id: gameId,
@@ -240,11 +244,13 @@ export async function importFolder(
       playCount: 0,
       totalSize: usage.totalSize,
       fileCount: usage.fileCount,
+      storageMode: opts.directoryHandle ? "directory" : "indexeddb",
     };
+    if (opts.directoryHandle) await saveDirectoryHandle(gameId, opts.directoryHandle);
     await putGame(game);
     return game;
   } catch (e) {
-    await clearGameFiles(gameId).catch(() => {});
+    if (!opts.directoryHandle) await clearGameFiles(gameId).catch(() => {});
     throw e;
   }
 }

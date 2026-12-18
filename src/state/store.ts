@@ -5,6 +5,7 @@ import type { AppSettings, Game, SettingsPatch } from "../lib/types";
 import { gameTypeInfo } from "../lib/types";
 import { DEFAULT_SETTINGS } from "../lib/settings";
 import { dropEngineConfig, gameUrl, setEngineConfig } from "../lib/sw";
+import { removeDirectoryHandle } from "../lib/directory";
 
 export type Dialog =
   | { kind: "addGame" }
@@ -129,6 +130,7 @@ export const useApp = create<AppState>((set, get) => ({
 
   removeGame: async (id, deleteFiles) => {
     await deleteGame(id, !deleteFiles);
+    await removeDirectoryHandle(id);
     dropEngineConfig(id);
     const games = get().games.filter((g) => g.id !== id);
     set({ games });

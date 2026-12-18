@@ -85,6 +85,8 @@ export interface Game {
   playCount: number;
   totalSize: number;
   fileCount: number;
+  /** 대용량 게임은 IndexedDB 복사 대신 사용자가 연결한 로컬 폴더에서 읽음 */
+  storageMode?: "indexeddb" | "directory";
   demo?: boolean;
   /** 개별 게임 설정 오버라이드 */
   settings?: SettingsPatch;
