@@ -273,6 +273,20 @@ export function AddGameDialog() {
     }
   };
 
+  const preferredExecs = useMemo(() => {
+    const score = (p: string) => {
+      const lc = p.toLowerCase();
+      const isExe = /\.exe$/.test(lc);
+      const isHtml = /\.(html?|xhtml)$/.test(lc);
+      const isIndex = /(^|\/)index\.html?$/.test(lc);
+      if (type === "rpgm_mv" || type === "rpgm_mz") return isIndex ? 0 : isHtml ? 1 : isExe ? 20 : 10;
+      if (type === "flash") return /\.swf$/.test(lc) ? 0 : isExe ? 20 : 10;
+      if (type === "html" || type === "tyrano" || type === "construct") return isIndex ? 0 : isHtml ? 1 : isExe ? 20 : 10;
+      return isExe ? 20 : 0;
+    };
+    return [...execs].sort((a, b) => score(a) - score(b) || a.localeCompare(b));
+  }, [execs, type]);
+
   const total = 4;
   return (
     <>
@@ -361,17 +375,19 @@ export function AddGameDialog() {
             <p style={{ marginTop: 0 }}>
               <b>{folderName}</b> 폴더에서 실행할 파일을 선택하세요.
             </p>
-            {execs.length ? (
+            {preferredExecs.length ? (
               <div className="option-list">
-                {execs.map((p) => (
-                  <button type="button" key={p} className={"option-row ripple-host" + (execPath.toLowerCase() === p.toLowerCase() ? " selected" : "")} onClick={() => setExecPath(p)}>
+                {preferredExecs.map((p) => {
+                  const isExe = p.toLowerCase().endsWith(".exe");
+                  return <button type="button" key={p} className={"option-row ripple-host" + (execPath.toLowerCase() === p.toLowerCase() ? " selected" : "")} onClick={() => setExecPath(p)}>
                     <FileCode2 size={18} />
                     <span className="or-name">
                       <span>{p}</span>
+                      {isExe && <small style={{ display: "block", color: "var(--error)" }}>Windows 실행 파일 · Chrome에서 직접 실행되지 않음</small>}
                     </span>
-                    <span className="or-sub">{p.split(".").pop()?.toUpperCase()}</span>
-                  </button>
-                ))}
+                    <span className="or-sub">{p.toLowerCase().endsWith(".exe") ? "비지원" : p.split(".").pop()?.toUpperCase()}</span>
+                  </button>;
+                })}
               </div>
             ) : (
               <p className="notice info">
