@@ -565,6 +565,10 @@ var nwGui = {
   },
   App: {
     dataPath: "/game/AppData",
+    // RPG Maker MV 1.6.x의 Utils.isOptionValid가 NW.js 실행 인자를 읽는다.
+    // 브라우저에서는 실제 Game.exe 인자 대신 현재 가상 실행 파일을 제공한다.
+    argv: ["Game.exe", pathMod.basename(MAIN_FILE)],
+    fullArgv: ["Game.exe", pathMod.basename(MAIN_FILE)],
     quit: function () {
       post("joi-exit");
     },
