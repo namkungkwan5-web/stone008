@@ -16,6 +16,7 @@ import {
   RotateCcw,
   Settings,
   ShieldAlert,
+  Trash2,
 } from "lucide-react";
 import { useApp } from "../../state/store";
 import { Dialog, MenuItem, Progress, Sheet } from "../common";
@@ -27,9 +28,10 @@ import { downloadBlob, safeFileName } from "../../lib/media";
 export const APP_VERSION = "1.21.0-web";
 
 export function AppMenuSheet() {
-  const { openDialog, closeDialog, games, removeGame, settings, setSettings, notify } = useApp();
+  const { openDialog, closeDialog, games, removeGame, removeAllGames, settings, setSettings, notify } = useApp();
   const [layoutOpen, setLayoutOpen] = useState(false);
   const [missing, setMissing] = useState<{ id: string; name: string }[] | null>(null);
+  const [confirmAll, setConfirmAll] = useState(false);
   const [checking, setChecking] = useState(false);
 
   const findMissing = async () => {
@@ -123,6 +125,41 @@ export function AppMenuSheet() {
               </button>
             </>
           )}
+        </div>
+      )}
+      <MenuItem
+        icon={<Trash2 size={20} />}
+        label="게임 전부 제거"
+        sub={confirmAll ? "아래에서 확인하세요" : "게임 파일과 연결 정보까지 삭제"}
+        disabled={!games.length || checking}
+        onClick={() => setConfirmAll(!confirmAll)}
+      />
+      {confirmAll && games.length > 0 && (
+        <div className="notice" style={{ margin: "0 20px 12px" }}>
+          <span className="n-ic">
+            <ShieldAlert size={18} />
+          </span>
+          <span style={{ flex: 1 }}>
+            <b>게임 {games.length}개를 모두 삭제할까요?</b>
+            <br />IndexedDB 파일, 세이브 데이터, 연결된 폴더 핸들이 함께 제거됩니다.
+            <span style={{ display: "flex", gap: 8, marginTop: 8 }}>
+              <button
+                type="button"
+                className="text-btn danger"
+                onClick={async () => {
+                  const count = await removeAllGames();
+                  setConfirmAll(false);
+                  closeDialog();
+                  notify(`게임 ${count}개를 모두 제거했습니다.`);
+                }}
+              >
+                전부 삭제
+              </button>
+              <button type="button" className="text-btn" onClick={() => setConfirmAll(false)}>
+                취소
+              </button>
+            </span>
+          </span>
         </div>
       )}
       <MenuItem icon={<CircleHelp size={20} />} label="도움말" onClick={go({ kind: "help" })} />

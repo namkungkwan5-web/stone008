@@ -58,6 +58,7 @@ interface AppState {
   saveGame: (g: Game) => Promise<void>;
   addGame: (g: Game) => Promise<void>;
   removeGame: (id: string, deleteFiles: boolean) => Promise<void>;
+  removeAllGames: () => Promise<number>;
   launch: (game: Game) => Promise<void>;
   stopPlayer: () => void;
   notify: (text: string, action?: Snack["action"]) => void;
@@ -135,6 +136,13 @@ export const useApp = create<AppState>((set, get) => ({
     const games = get().games.filter((g) => g.id !== id);
     set({ games });
     if (get().player?.gameId === id) set({ player: null });
+  },
+
+  removeAllGames: async () => {
+    const ids = get().games.map((g) => g.id);
+    for (const id of ids) await get().removeGame(id, true);
+    set({ games: [], player: null });
+    return ids.length;
   },
 
   launch: async (game) => {
