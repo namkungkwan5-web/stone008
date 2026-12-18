@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { memo, useEffect, useMemo, useRef, useState } from "react";
 import {
   Archive,
   Filter,
@@ -124,8 +124,9 @@ export function filteredGames(games: Game[], filter: { search: string; types: Ga
   return list;
 }
 
-export function GameCard({ game }: { game: Game }) {
-  const { settings, launch, openDialog } = useApp();
+export const GameCard = memo(function GameCard({ game }: { game: Game }) {
+  const launch = useApp((s) => s.launch);
+  const openDialog = useApp((s) => s.openDialog);
   const info = gameTypeInfo(game.type);
   const lp = useLongPress((p) => openDialogAt(p, game.id));
   return (
@@ -144,7 +145,7 @@ export function GameCard({ game }: { game: Game }) {
       onKeyDown={(e) => e.key === "Enter" && launch(game)}
     >
       <div className="tile">
-        <img src={game.icon} alt="" draggable={false} />
+        <img src={game.icon} alt="" draggable={false} loading="lazy" decoding="async" />
         <span className="type-badge">{info.short}</span>
         {game.demo && <span className="demo-tag">샘플</span>}
       </div>
@@ -163,14 +164,15 @@ export function GameCard({ game }: { game: Game }) {
       </button>
     </div>
   );
-}
+});
 
 function openDialogAt(_p: { clientX: number; clientY: number }, gameId: string) {
   useApp.getState().openDialog({ kind: "gameMenu", gameId });
 }
 
-export function GameListItem({ game }: { game: Game }) {
-  const { launch, openDialog } = useApp();
+export const GameListItem = memo(function GameListItem({ game }: { game: Game }) {
+  const launch = useApp((s) => s.launch);
+  const openDialog = useApp((s) => s.openDialog);
   const info = gameTypeInfo(game.type);
   const lp = useLongPress(() => openDialog({ kind: "gameMenu", gameId: game.id }));
   return (
@@ -187,7 +189,7 @@ export function GameListItem({ game }: { game: Game }) {
       onKeyDown={(e) => e.key === "Enter" && launch(game)}
     >
       <div className="tile">
-        <img src={game.icon} alt="" draggable={false} />
+        <img src={game.icon} alt="" draggable={false} loading="lazy" decoding="async" />
       </div>
       <div className="meta">
         <div className="name">
@@ -203,7 +205,7 @@ export function GameListItem({ game }: { game: Game }) {
       </IconButton>
     </div>
   );
-}
+});
 
 export function GameLibrary() {
   const { games, settings } = useApp();
