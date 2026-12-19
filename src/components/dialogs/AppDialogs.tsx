@@ -189,8 +189,8 @@ export function AboutAppDialog() {
         <p>버전 {APP_VERSION}</p>
       </div>
       <p style={{ fontSize: 14 }}>
-        JoiPlay(Android)의 게임 라이브러리·가져오기·게임 메뉴·전역/게임별 설정·가상 게임패드를 웹 브라우저에서 재구현한 클론입니다. 모든 게임 파일과 설정은 이 기기의 IndexedDB에만
-        저장되며 서버로 전송되지 않습니다.
+        RPG Maker와 웹 게임을 한 곳에서 관리하는 클라이언트 전용 라이브러리입니다. 폴더·압축 파일을 엔진별로 자동 인식하고, 웹 실행 또는 WASM 실행 경로를 선택합니다. 모든 게임 파일과 설정은 이 기기의
+        IndexedDB 또는 연결한 폴더에만 저장되며 서버로 전송되지 않습니다.
       </p>
       <div className="stat-grid">
         <div className="stat">

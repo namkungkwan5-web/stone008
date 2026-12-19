@@ -13,7 +13,7 @@ import {
   Puzzle,
 } from "lucide-react";
 import { useApp } from "../../state/store";
-import { GAME_TYPES, gameTypeInfo, type Game } from "../../lib/types";
+import { GAME_TYPES, executionLabel, gameTypeInfo, type Game } from "../../lib/types";
 import { formatBytes } from "../../lib/vfs";
 import { IconButton, useLongPress } from "../common";
 
@@ -150,7 +150,10 @@ export const GameCard = memo(function GameCard({ game }: { game: Game }) {
         {game.demo && <span className="demo-tag">샘플</span>}
       </div>
       <div className="name">{game.name}</div>
-      <div className="ver">{game.version ? `v${game.version}` : info.label}</div>
+      <div className="ver">
+        {game.version ? `v${game.version}` : info.label}
+        <span style={{ marginLeft: 6, color: info.execution === "native" ? "var(--error)" : "var(--primary)" }}>{executionLabel(info.execution)}</span>
+      </div>
       <button
         type="button"
         className="more"
@@ -196,7 +199,7 @@ export const GameListItem = memo(function GameListItem({ game }: { game: Game })
           {game.name} {game.demo && <span className="badge ok" style={{ marginLeft: 6 }}>샘플</span>}
         </div>
         <div className="desc">
-          {info.label}
+          {info.label} · {executionLabel(info.execution)}
           {game.version ? ` · v${game.version}` : ""} · {formatBytes(game.totalSize)} · {game.fileCount.toLocaleString()}개 파일
         </div>
       </div>
@@ -253,7 +256,7 @@ function EmptyLibrary() {
         <Gamepad2 size={56} strokeWidth={1.4} />
       </div>
       <h2>아직 등록된 게임이 없습니다</h2>
-      <p>RPG Maker MV/MZ, HTML, TyranoBuilder, Construct 게임의 압축 파일(ZIP, RAR, 7Z, TAR)이나 폴더를 가져오면 브라우저 안에서 바로 실행할 수 있습니다.</p>
+      <p>RPG Maker MZ/MV/XP/VX/VX Ace, HTML, TyranoBuilder, Construct 게임을 폴더나 압축 파일로 가져오세요. 엔진에 맞는 웹 또는 WASM 실행 경로를 자동으로 선택합니다.</p>
       <div className="actions">
         <button type="button" className="text-btn filled ripple-host" onClick={() => openDialog({ kind: "addGame" })}>
           <Plus size={18} /> 게임 추가

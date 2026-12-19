@@ -1,47 +1,47 @@
 # JoiPlay Web — 요구사항
 
-사용자 요청: JoiPlay-1.21.000 APK의 기능을 그대로 옮긴 웹 사이트.
+사용자가 소유한 RPG Maker·HTML 게임을 한 곳에서 가져오고 실행하는 정적·클라이언트 전용 게임 라이브러리. ArkRPG의 파일 가져오기·엔진 자동 인식·터치 실행 경험을 참고하되, ArkRPG 코드나 바이너리는 사용하지 않는다.
 
-## 1. 런처
+## 1. 런처와 라이브러리
 
-- 게임 라이브러리: Grid (Small), Grid (Large), List 레이아웃 (앱 메뉴 > Layout)
-- 게임 카드: 아이콘, 이름, 버전, 타입 표시, 세 점 버튼(메뉴)
-- FAB(+): Add Game, Import Archive File, Install Package
-- Add Game: 가져온 게임 목록에서 게임 선택 → 실행 파일(EXE, SH, PY, HTML) 선택 → 이름 → 버전 → 아이콘 → 완료
-- Import Archive: ZIP/RAR/7Z/TAR, 암호 입력, 추출 진행률 → 감지 → 이름/버전/아이콘 단계
-- Install Package: .jgp(메타 포함 ZIP) 설치, 같은 패키지 ID면 업데이트
+- 게임 라이브러리: Grid (Small), Grid (Large), List 레이아웃
+- 게임 카드: 아이콘, 이름, 버전, 엔진 타입, 실행 방식(Web/WASM/Native) 표시
+- FAB: 게임 폴더 추가, 압축 파일 가져오기, `.jgp` 패키지 설치
+- 폴더·ZIP·RAR·7Z·TAR 가져오기와 암호 패키지 지원
+- 게임 엔진 자동 감지 및 사용자가 게임별 실행 파일 선택 가능
 - 게임 메뉴: Patch, Export, Edit, Delete, Settings, Open Folder, About
-- 앱 메뉴: Layout(그리드/리스트, 애니메이션 끄기), Settings, Backup/Restore, Remove Missing Games, Help, About
-- 정렬/필터: 이름 검색, 타입 필터(All/선택), 정렬(Unsorted, Name, Date, Popularity), 기본 정렬 저장
+- 앱 메뉴: Layout, Settings, Backup/Restore, Remove Missing Games, Help, About
+- 정렬/필터: 이름 검색, 타입 필터, 이름·최근 플레이·인기도 정렬
 
-## 2. 설정 (Game Selection: Global 또는 개별 게임)
+## 2. 실행기
 
-- App: Theme(System/Wallpaper/Day/Night/Amoled), Primary Color, Auto-close Games(분), Enable Cheats, Lock Screen(비밀번호), Experimental Features, Content Filter
-- Gamepad: Hide Virtual Gamepad, Diagonal Movement, Button Opacity, Button Size, 버튼별 키 매핑
-- HTML: Use HTTP Server(항상 사용), NWJSAPI, WebGL(Auto/On/Off), Desktop Mode, Allow External Modules
-- RPG: Debug Logs, Custom Font, Smooth Scaling, VSync, FrameSkip, Fast Forward Speed, Font Scale, Copy Text to Clipboard, Downscale Large Bitmaps, Window Size, Use WebGL2, Use PixiJS v5
-- Ren'Py/RPG Maker XP·VX·VXAce 설정: 항목 표시, 웹 미지원 배지
+- MV/MZ/NW.js: 게임 폴더의 HTML을 Service Worker 가상 파일 시스템과 Joi 브리지로 실행
+- HTML/TyranoBuilder/Construct: iframe 기반 실행
+- Flash: Ruffle 실행
+- XP/VX/VX Ace: `Game.exe`를 실행하지 않고 게임 데이터·리소스를 mkxp-z WASM에 전달
+- XP/VX/VX Ace의 WASM 코어가 없거나 네트워크/CORS가 차단되면 원인을 한글로 표시
+- Capacitor 확장 시 Files/Storage Access Framework와 네이티브 RGSS 실행기를 별도 어댑터로 연결
+- 임의 Windows `.exe` 직접 실행은 지원하지 않으며 네이티브 실행기 확장 대상으로 안내
 
-## 3. 실행기
+## 3. 플레이 경험
 
-- 풀스크린 실행, 상단 바 자동 숨김(탭으로 토글): 뒤로, 제목, 빠른 진행, 스크린샷, 키보드(게임패드 숨김), 치트, 전체화면
-- 가상 게임패드: D-pad, A/B/C/X/Y/Z, L/R, Start/Select — 투명도/크기/숨기기 설정 적용, 대각선 이동
-- 물리 게임패드(Gamepad API) 지원
-- 치트 메뉴(MV/MZ): 골드, 파티 회복, 레벨, 아이템, 변수, 스위치, 관통 이동, 이동 속도
-- Debug Logs 패널
-- 비활동 시 Auto-close
-- Flash는 Ruffle로 실행
+- 풀스크린 실행, 자동 숨김 상단 바, 종료·빠른 진행·스크린샷·게임패드·치트·전체화면
+- 가상 게임패드: D-pad, A/B/C/X/Y/Z, L/R, Start/Select
+- 물리 게임패드(Gamepad API)와 키보드 지원
+- MV/MZ 치트 메뉴, 디버그 로그, 비활동 자동 종료
+- 실행 방식과 엔진 호환성 안내를 실행 전·카드·가져오기 화면에서 일관되게 표시
 
-## 4. 데이터
+## 4. 설정과 데이터
 
-- 모든 게임 파일은 IndexedDB에 저장 (브라우저 내장, 서버 없음)
-- 대소문자 무시 경로 탐색, 확장자 대체 탐색
-- MV/MZ 세이브(데스크톱 빌드 `save/` 파일, 웹 빌드 localStorage) 게임별 보관
-- Export(게임을 .jgp로), Patch(ZIP을 덮어쓰기), Backup/Restore(전체 라이브러리 ZIP)
-- Open Folder: 앱 내 파일 브라우저 (탐색, 미리보기, 다운로드, 업로드, 이름 변경, 삭제)
+- 전역·게임별 테마, 레이아웃, 게임패드, HTML, RPG, 구형 RPG 설정
+- IndexedDB 저장과 Chrome 직접 폴더 연결을 모두 지원
+- MV/MZ 세이브, 게임별 세이브 분리, `.jgp` export, 패치, 전체 백업/복원
+- 앱은 서버·로그인·원격 데이터베이스를 사용하지 않음
+- 게임 파일은 사용자의 기기에서 처리하며 게임 다운로드를 제공하지 않음
 
-## 5. 제약
+## 5. Capacitor 확장 제약
 
-- Ren'Py, RPG Maker XP/VX/VX Ace, 네이티브 EXE는 브라우저에서 실행 불가 → 관리·설정 가능, 실행 시 안내
-- 서버·로그인·DB 없음
-- JoiPlay 원본의 코드/아이콘을 포함하지 않음
+- iOS/Android 앱은 웹 UI와 네이티브 파일 선택 계층을 공유할 수 있음
+- XP/VX/VX Ace 네이티브 실행기는 ArkRPG 앱에서 추출하지 않음
+- mkxp-z 포팅 시 GPL 및 포함 라이브러리 라이선스를 준수
+- 네이티브 실행기가 없는 환경에서는 WASM 또는 관리 전용 모드로 안전하게 fallback

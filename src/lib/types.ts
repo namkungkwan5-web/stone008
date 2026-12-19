@@ -16,19 +16,22 @@ export interface GameTypeInfo {
   label: string;
   short: string;
   color: string;
+  /** 게임을 실행하는 계층: 웹 문서, WASM 코어, 향후 네이티브 어댑터 */
+  execution: "web" | "wasm" | "native";
   /** 브라우저에서 바로 실행할 수 있는 엔진인지 */
   runnable: boolean;
   hint?: string;
 }
 
 export const GAME_TYPES: GameTypeInfo[] = [
-  { id: "rpgm_mv", label: "RPG Maker MV", short: "MV", color: "#7c4dff", runnable: true },
-  { id: "rpgm_mz", label: "RPG Maker MZ", short: "MZ", color: "#536dfe", runnable: true },
+  { id: "rpgm_mv", label: "RPG Maker MV", short: "MV", color: "#7c4dff", execution: "web", runnable: true },
+  { id: "rpgm_mz", label: "RPG Maker MZ", short: "MZ", color: "#536dfe", execution: "web", runnable: true },
   {
     id: "rpgm_xp",
     label: "RPG Maker XP",
     short: "XP",
     color: "#c2410c",
+    execution: "wasm",
     runnable: true,
     hint: "mkxp-z WASM 코어로 실행합니다. 코어 로딩을 위해 인터넷 연결이 필요하며 Game.exe는 실행하지 않습니다.",
   },
@@ -37,6 +40,7 @@ export const GAME_TYPES: GameTypeInfo[] = [
     label: "RPG Maker VX",
     short: "VX",
     color: "#0f766e",
+    execution: "wasm",
     runnable: true,
     hint: "mkxp-z WASM 코어로 실행합니다. 코어 로딩을 위해 인터넷 연결이 필요하며 Game.exe는 실행하지 않습니다.",
   },
@@ -45,6 +49,7 @@ export const GAME_TYPES: GameTypeInfo[] = [
     label: "RPG Maker VX Ace",
     short: "VXA",
     color: "#15803d",
+    execution: "wasm",
     runnable: true,
     hint: "mkxp-z WASM 코어로 실행합니다. 코어 로딩을 위해 인터넷 연결이 필요하며 Game.exe는 실행하지 않습니다.",
   },
@@ -53,18 +58,25 @@ export const GAME_TYPES: GameTypeInfo[] = [
     label: "Ren'Py",
     short: "RPY",
     color: "#b91c1c",
+    execution: "native",
     runnable: false,
     hint: "Python 기반 Ren'Py 엔진이 필요해 브라우저에서는 실행할 수 없습니다. (JoiPlay Android 앱에서 실행하세요)",
   },
-  { id: "html", label: "HTML", short: "HTML", color: "#0284c7", runnable: true },
-  { id: "tyrano", label: "TyranoBuilder", short: "TYR", color: "#be185d", runnable: true },
-  { id: "construct", label: "Construct 2/3", short: "C2/3", color: "#047857", runnable: true },
-  { id: "flash", label: "Flash", short: "SWF", color: "#dc2626", runnable: true },
-  { id: "electron", label: "Electron / NW.js", short: "NW", color: "#4338ca", runnable: true },
+  { id: "html", label: "HTML", short: "HTML", color: "#0284c7", execution: "web", runnable: true },
+  { id: "tyrano", label: "TyranoBuilder", short: "TYR", color: "#be185d", execution: "web", runnable: true },
+  { id: "construct", label: "Construct 2/3", short: "C2/3", color: "#047857", execution: "web", runnable: true },
+  { id: "flash", label: "Flash", short: "SWF", color: "#dc2626", execution: "wasm", runnable: true },
+  { id: "electron", label: "Electron / NW.js", short: "NW", color: "#4338ca", execution: "web", runnable: true },
 ];
 
 export function gameTypeInfo(type: GameType): GameTypeInfo {
   return GAME_TYPES.find((t) => t.id === type) ?? GAME_TYPES.find((t) => t.id === "html")!;
+}
+
+export function executionLabel(execution: GameTypeInfo["execution"]): string {
+  if (execution === "wasm") return "WASM";
+  if (execution === "native") return "네이티브 확장";
+  return "웹 실행";
 }
 
 export interface Game {

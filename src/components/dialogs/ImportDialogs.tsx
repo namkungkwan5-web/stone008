@@ -92,7 +92,11 @@ export function MetaEditor({
               </option>
             ))}
           </select>
-          {type && !gameTypeInfo(type).runnable && <small style={{ color: "var(--error)", fontSize: 12 }}>{gameTypeInfo(type).hint}</small>}
+          {type && gameTypeInfo(type).hint && (
+            <small style={{ color: gameTypeInfo(type).execution === "native" ? "var(--error)" : "var(--primary)", fontSize: 12 }}>
+              {gameTypeInfo(type).hint}
+            </small>
+          )}
         </label>
       )}
       {setExecPath && (
