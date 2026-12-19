@@ -57,7 +57,7 @@ public class JoiNativeRgssPlugin extends Plugin {
 
         Uri uri = result.getData().getData();
         try {
-            requireContext().getContentResolver().takePersistableUriPermission(
+            getContext().getContentResolver().takePersistableUriPermission(
                     uri,
                     Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
         } catch (SecurityException ignored) {
@@ -84,7 +84,7 @@ public class JoiNativeRgssPlugin extends Plugin {
     }
 
     private SharedPreferences prefs() {
-        return requireContext().getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE);
+        return getContext().getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE);
     }
 
     private JSObject rootResult(String rootPath) {
