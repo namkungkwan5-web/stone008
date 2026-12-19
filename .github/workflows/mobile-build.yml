@@ -160,6 +160,10 @@ jobs:
         run: |
           MKXP_IOS_OPENSSL=1 MAKEFLAGS=-j1 tools/build-deps-ios.sh iphoneos
           MKXP_IOS_OPENSSL=1 MAKEFLAGS=-j1 tools/build-engine-ios.sh --sdk iphoneos
+          # package-ios.sh는 iOS/device와 Simulator뿐 아니라
+          # macOS host용 라이브러리와 LINK 메타데이터도 함께 요구한다.
+          MAKEFLAGS=-j1 tools/build-deps-ios.sh macosx
+          MAKEFLAGS=-j1 tools/build-engine-ios.sh --sdk macosx
           tools/package-ios.sh
 
       - name: mkxp-z iOS 엔진 업로드
