@@ -229,10 +229,7 @@ jobs:
           sim_link="$(find .ci/mkxp-z/unpacked -path '*/iphonesimulator/LINK' -print -quit)"
           test -n "$sim_link"
           root="$(dirname "$sim_link")"
-          package_root="$(dirname "$root")"
-          flags="$(cat "$sim_link")"
-          flags="${flags//lib\//$root\/lib\/}"
-          flags="${flags//-Llib/-L$root\/lib}"
+          flags="$(sed "s#lib/#$root/lib/#g; s#-Llib#-L$root/lib#g" "$sim_link")"
           printf '%s\n' "$flags" > .ci/mkxp-z/ios-link-flags.txt
 
       - name: mkxp-z가 링크된 iOS Simulator 빌드
