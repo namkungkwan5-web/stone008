@@ -228,10 +228,11 @@ jobs:
           mkdir -p .ci/mkxp-z/unpacked
           tar -xzf "$archive" -C .ci/mkxp-z/unpacked
           echo 'archive extracted'
-          sim_link="$(find .ci/mkxp-z/unpacked -path '*/iphonesimulator/LINK' -print -quit)"
+          sim_link="$(find .ci/mkxp-z/unpacked -name LINK -type f -print -quit)"
           test -n "$sim_link"
           echo "sim_link=$sim_link"
-          root="$(dirname "$sim_link")"
+          package_root="$(dirname "$sim_link")"
+          root="$package_root/iphonesimulator"
           test -d "$root/lib"
           echo "library root=$root/lib"
           rm -rf ios/App/lib
@@ -248,7 +249,7 @@ jobs:
         run: |
           set -euo pipefail
           flags="$(cat .ci/mkxp-z/ios-link-flags.txt)"
-          sim_root="$(find .ci/mkxp-z/unpacked -type d -path '*/iphonesimulator' -print -quit)"
+          sim_root="$(find .ci/mkxp-z/unpacked -type d -name iphonesimulator -print -quit)"
           test -n "$sim_root"
           xcodebuild -project ios/App/App.xcodeproj -scheme App \
             -sdk iphonesimulator -configuration Debug \
@@ -262,7 +263,7 @@ jobs:
       - name: 엔진 runtime assets를 앱 bundle에 복사
         run: |
           app='ios/build-integrated/Build/Products/Debug-iphonesimulator/App.app'
-          package_root="$(dirname "$(find .ci/mkxp-z/unpacked -type d -path '*/iphonesimulator' -print -quit)")"
+          package_root="$(dirname "$(find .ci/mkxp-z/unpacked -type d -name iphonesimulator -print -quit)")"
           sim_root="$package_root/iphonesimulator"
           mkdir -p "$app/Assets.bundle" "$app/Ruby"
           cp -R "$package_root/assets/." "$app/Assets.bundle/"
