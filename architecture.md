@@ -32,9 +32,10 @@ React 라이브러리·설정 UI
   └─ RuntimeAdapter
       ├─ WebAdapter: iframe / Ruffle / mkxp-z WASM
       └─ CapacitorAdapter: Files/SAF + 네이티브 RGSS 실행기
+          └─ window.__joiNativeRgss: 원본 게임 폴더 직접 전달
 ```
 
-네이티브 어댑터는 ArkRPG 바이너리를 사용하지 않고, GPL 조건을 검토한 mkxp-z 포팅 또는 별도 구현으로 개발합니다.
+현재 웹 코드에는 `src/lib/native-rgss.ts` 브리지 계약이 있습니다. 브리지가 설치된 Capacitor 앱에서는 ZIP 생성 없이 원본 폴더를 네이티브 엔진에 전달하고, 브리지가 없으면 기존 WASM 경로로 fallback합니다. 네이티브 어댑터는 ArkRPG 바이너리를 사용하지 않고, GPL 조건을 검토한 `mkxp-z-apple-mobile` 또는 `mkxp-z-android-reworked` 포팅으로 개발합니다.
 
 ## 4. 가상 파일 시스템과 게임 실행
 

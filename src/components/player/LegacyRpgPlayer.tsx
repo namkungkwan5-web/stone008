@@ -3,6 +3,7 @@ import { Nostalgist } from "nostalgist";
 import { getFile, listPaths } from "../../lib/db";
 import { DirectorySource, loadDirectoryHandle, verifyDirectoryPermission } from "../../lib/directory";
 import { buildZip, type ZipEntry } from "../../lib/jgp";
+import { getNativeRgssBridge, type NativeRgssBridge } from "../../lib/native-rgss";
 import { basename, normalizePath } from "../../lib/vfs";
 import type { Game } from "../../lib/types";
 
@@ -41,12 +42,23 @@ async function makeGameArchive(game: Game): Promise<Blob> {
 export function LegacyRpgPlayer({ game, onReady, onError }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const emulatorRef = useRef<Awaited<ReturnType<typeof Nostalgist.launch>> | null>(null);
+  const nativeRef = useRef<NativeRgssBridge | null>(null);
   const [status, setStatus] = useState("게임 파일을 준비하는 중…");
 
   useEffect(() => {
     let cancelled = false;
     const start = async () => {
       try {
+        const native = getNativeRgssBridge();
+        const nativeRoot = native ? await native.resolveGameRoot(game.id) : null;
+        if (native && nativeRoot) {
+          setStatus("네이티브 RGSS 엔진으로 원본 게임 폴더를 여는 중…");
+          await native.launch({ gameId: game.id, gameType: game.type as "rpgm_xp" | "rpgm_vx" | "rpgm_vxace", title: game.name, rootPath: nativeRoot });
+          nativeRef.current = native;
+          setStatus("네이티브 RGSS 준비 완료");
+          onReady?.();
+          return;
+        }
         setStatus("RGSS 게임 데이터를 mkxp-z 형식으로 준비하는 중…");
         const archive = await makeGameArchive(game);
         if (cancelled || !canvasRef.current) return;
@@ -83,10 +95,12 @@ export function LegacyRpgPlayer({ game, onReady, onError }: Props) {
       cancelled = true;
       try {
         emulatorRef.current?.exit({ removeCanvas: false });
+        void nativeRef.current?.stop().catch(() => {});
       } catch {
         /* 코어가 초기화 중이면 종료할 수 없음 */
       }
       emulatorRef.current = null;
+      nativeRef.current = null;
     };
   }, [game, onError, onReady]);
 
