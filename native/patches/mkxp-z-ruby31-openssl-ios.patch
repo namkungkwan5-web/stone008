@@ -1,0 +1,27 @@
+diff --git a/ext/openssl/extconf.rb b/ext/openssl/extconf.rb
+--- a/ext/openssl/extconf.rb
++++ b/ext/openssl/extconf.rb
+@@ -42,6 +42,19 @@ if $mingw
+   have_library 'ssp'
+ end
+ 
++# iOS cross-builds cannot execute or reliably link mkmf's host-style
++# feature probes against the target SDK archive. The dependency build has
++# already produced libssl.a and libcrypto.a for this exact SDK, and
++# --with-openssl-dir points at that isolated prefix. Keep the normal probes
++# for desktop builds, but register the known static libraries directly for
++# Apple cross builds so the extension Makefile is generated.
++def mkxp_ios_openssl_library?
++  ENV["MKXP_IOS_OPENSSL"] == "1" &&
++    RUBY_PLATFORM =~ /darwin/ &&
++    RbConfig::CONFIG["host_os"].to_s =~ /darwin|ios/
++end
++
+ def find_openssl_library
++  if mkxp_ios_openssl_library?
++    $libs = "-lssl -lcrypto #{$libs}"
++    return true
++  end
++
+   if $mswin || $mingw
+*** End Patch

@@ -121,13 +121,18 @@ jobs:
           brew list bison >/dev/null 2>&1 || brew install bison
           echo "$(brew --prefix bison)/bin" >> "$GITHUB_PATH"
 
+      - name: Ruby OpenSSL iOS cross-build 패치 적용
+        working-directory: native/engines/mkxp-z-apple-mobile
+        run: |
+          printf '\npatch:%s\n' "$GITHUB_WORKSPACE/native/patches/mkxp-z-ruby31-openssl-ios.patch" >> deps/ruby31.patches.lst
+
       - name: Simulator 의존성과 Ruby 확장 빌드
         id: simulator_engine
         continue-on-error: true
         working-directory: native/engines/mkxp-z-apple-mobile
         run: |
-          MAKEFLAGS=-j1 tools/build-deps-ios.sh iphonesimulator
-          MAKEFLAGS=-j1 tools/build-engine-ios.sh --sdk iphonesimulator
+          MKXP_IOS_OPENSSL=1 MAKEFLAGS=-j1 tools/build-deps-ios.sh iphonesimulator
+          MKXP_IOS_OPENSSL=1 MAKEFLAGS=-j1 tools/build-engine-ios.sh --sdk iphonesimulator
 
       - name: Ruby 확장 진단 로그 보존
         if: ${{ always() }}
@@ -149,8 +154,8 @@ jobs:
       - name: Device 의존성과 엔진 빌드
         working-directory: native/engines/mkxp-z-apple-mobile
         run: |
-          MAKEFLAGS=-j1 tools/build-deps-ios.sh iphoneos
-          MAKEFLAGS=-j1 tools/build-engine-ios.sh --sdk iphoneos
+          MKXP_IOS_OPENSSL=1 MAKEFLAGS=-j1 tools/build-deps-ios.sh iphoneos
+          MKXP_IOS_OPENSSL=1 MAKEFLAGS=-j1 tools/build-engine-ios.sh --sdk iphoneos
           tools/package-ios.sh
 
       - name: mkxp-z iOS 엔진 업로드
