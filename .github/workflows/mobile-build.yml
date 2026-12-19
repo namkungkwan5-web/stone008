@@ -102,6 +102,7 @@ jobs:
     name: mkxp-z iOS engine artifact
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.build_native_engines == true && inputs.build_ios == true }}
     runs-on: macos-15-intel
+    timeout-minutes: 120
     steps:
       - name: 소스 체크아웃
         uses: actions/checkout@v4
@@ -111,13 +112,30 @@ jobs:
       - name: Homebrew 의존성 설치
         run: brew install autoconf automake libtool cmake pkg-config bison
 
-      - name: mkxp-z iOS 엔진 빌드
+      - name: Simulator 의존성과 Ruby 확장 빌드
         working-directory: native/engines/mkxp-z-apple-mobile
         run: |
-          tools/build-deps-ios.sh iphonesimulator
-          tools/build-engine-ios.sh --sdk iphonesimulator
-          tools/build-deps-ios.sh iphoneos
-          tools/build-engine-ios.sh --sdk iphoneos
+          MAKEFLAGS=-j1 tools/build-deps-ios.sh iphonesimulator
+          MAKEFLAGS=-j1 tools/build-engine-ios.sh --sdk iphonesimulator
+
+      - name: Ruby 확장 진단 로그 보존
+        if: ${{ failure() }}
+        working-directory: native/engines/mkxp-z-apple-mobile
+        run: |
+          echo '--- generated extension targets ---'
+          grep -n -E '^(extensions|ext/openssl|ext/socket)' deps/sources/ruby/exts.mk 2>/dev/null || true
+          echo '--- OpenSSL Makefile and mkmf logs ---'
+          find deps/sources/ruby/ext/openssl -maxdepth 2 -type f \( -name Makefile -o -name mkmf.log -o -name '*.a' \) -print -exec sh -c 'echo "### $1"; tail -120 "$1"' _ {} \; 2>/dev/null || true
+          echo '--- produced Ruby extension archives ---'
+          find deps/sources/ruby/ext -name '*.a' -print 2>/dev/null || true
+          echo '--- Ruby extension archive symbols ---'
+          nm deps/build-iphonesimulator-arm64/lib/libruby.3.1-ext.a 2>/dev/null | grep -E 'Init_(openssl|socket)' || true
+
+      - name: Device 의존성과 엔진 빌드
+        working-directory: native/engines/mkxp-z-apple-mobile
+        run: |
+          MAKEFLAGS=-j1 tools/build-deps-ios.sh iphoneos
+          MAKEFLAGS=-j1 tools/build-engine-ios.sh --sdk iphoneos
           tools/package-ios.sh
 
       - name: mkxp-z iOS 엔진 업로드
