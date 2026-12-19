@@ -224,17 +224,24 @@ jobs:
           set -euo pipefail
           archive="$(find .ci/mkxp-z -name 'mkxp-z-ios.tar.gz' -print -quit)"
           test -n "$archive"
+          echo "archive=$archive"
           mkdir -p .ci/mkxp-z/unpacked
           tar -xzf "$archive" -C .ci/mkxp-z/unpacked
+          echo 'archive extracted'
           sim_link="$(find .ci/mkxp-z/unpacked -path '*/iphonesimulator/LINK' -print -quit)"
           test -n "$sim_link"
+          echo "sim_link=$sim_link"
           root="$(dirname "$sim_link")"
           test -d "$root/lib"
+          echo "library root=$root/lib"
           rm -rf ios/App/lib
           mkdir -p ios/App
           cp -R "$root/lib" ios/App/lib
+          echo 'libraries copied'
           flags="$(cat "$sim_link")"
+          test -n "$flags"
           printf '%s\n' "$flags" > .ci/mkxp-z/ios-link-flags.txt
+          echo 'link flags written'
 
       - name: mkxp-z가 링크된 iOS Simulator 빌드
         shell: bash
