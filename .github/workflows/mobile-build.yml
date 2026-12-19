@@ -231,8 +231,9 @@ jobs:
           root="$(dirname "$sim_link")"
           test -d "$root/lib"
           rm -rf ios/App/engine-libs
-          cp -R "$root/lib" ios/App/engine-libs
-          flags="$(sed 's#lib/#engine-libs/#g' "$sim_link")"
+          ln -s "$PWD/$root/lib" ios/App/engine-libs
+          flags="$(cat "$sim_link")"
+          flags="${flags//lib\//engine-libs/}"
           printf '%s\n' "$flags" > .ci/mkxp-z/ios-link-flags.txt
 
       - name: mkxp-z가 링크된 iOS Simulator 빌드
