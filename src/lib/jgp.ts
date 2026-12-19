@@ -21,7 +21,7 @@ export interface ZipEntry {
 }
 
 /** 스트리밍 ZIP 생성 (메모리 사용 최소화) */
-export async function buildZip(entries: AsyncIterable<ZipEntry>, onProgress?: (p: ZipProgress) => void): Promise<Blob> {
+export async function buildZip(entries: AsyncIterable<ZipEntry>, onProgress?: (p: ZipProgress) => void, options: { storeAll?: boolean } = {}): Promise<Blob> {
   const chunks: Uint8Array[] = [];
   let resolveDone: () => void;
   let rejectDone: (e: unknown) => void;
@@ -36,10 +36,21 @@ export async function buildZip(entries: AsyncIterable<ZipEntry>, onProgress?: (p
   let i = 0;
   for await (const e of entries) {
     const path = normalizePath(e.path);
-    const data = typeof e.data === "string" ? new TextEncoder().encode(e.data) : new Uint8Array(await e.data.arrayBuffer());
-    const f = STORE_EXTS.test(path) ? new ZipPassThrough(path) : new AsyncZipDeflate(path, { level: 6 });
+    const blob = typeof e.data === "string" ? new Blob([e.data]) : e.data;
+    const f = options.storeAll || STORE_EXTS.test(path) ? new ZipPassThrough(path) : new AsyncZipDeflate(path, { level: 6 });
     zip.add(f);
-    f.push(data, true);
+    if (typeof e.data === "string") {
+      f.push(new Uint8Array(await blob.arrayBuffer()), true);
+    } else if (blob.size === 0) {
+      f.push(new Uint8Array(0), true);
+    } else {
+      // 원본 전체를 Uint8Array로 복사하지 않고 8 MiB씩 압축기에 전달한다.
+      for (let offset = 0; offset < blob.size; offset += 8 * 1024 * 1024) {
+        const end = Math.min(blob.size, offset + 8 * 1024 * 1024);
+        f.push(new Uint8Array(await blob.slice(offset, end).arrayBuffer()), end === blob.size);
+        await new Promise((r) => setTimeout(r, 0));
+      }
+    }
     i++;
     onProgress?.({ done: i, total: 0, ratio: 0, current: path });
     // 이벤트 루프 양보 (UI 갱신)

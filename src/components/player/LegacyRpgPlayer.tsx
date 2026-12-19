@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { zipSync } from "fflate";
 import { Nostalgist } from "nostalgist";
 import { getFile, listPaths } from "../../lib/db";
 import { DirectorySource, loadDirectoryHandle, verifyDirectoryPermission } from "../../lib/directory";
+import { buildZip, type ZipEntry } from "../../lib/jgp";
 import { basename, normalizePath } from "../../lib/vfs";
 import type { Game } from "../../lib/types";
 
@@ -14,29 +14,28 @@ const CORE_JS = "https://white-axe.github.io/mkxp-z-libretro-emscripten/nostalgi
 const CORE_WASM = "https://white-axe.github.io/mkxp-z-libretro-emscripten/nostalgist-crysalis/mkxp-z_libretro.wasm";
 
 async function makeGameArchive(game: Game): Promise<Blob> {
-  const entries: Record<string, Uint8Array> = {};
+  const paths: string[] = [];
+  let source: DirectorySource | null = null;
   if (game.storageMode === "directory") {
     const handle = await loadDirectoryHandle(game.id);
     if (!handle || !(await verifyDirectoryPermission(handle))) throw new Error("게임 폴더 읽기 권한이 없습니다. 게임을 다시 연결해 주세요.");
-    const source = new DirectorySource(handle);
-    for (const path of await source.list()) {
-      const normalized = normalizePath(path);
-      if (!normalized || /\.(exe|dll|so|dylib)$/i.test(normalized)) continue;
-      const blob = await source.blob(normalized);
-      if (blob) entries[normalized] = new Uint8Array(await blob.arrayBuffer());
-    }
+    source = new DirectorySource(handle);
+    paths.push(...(await source.list()).map(normalizePath));
   } else {
-    for (const item of await listPaths(game.id)) {
-      const path = normalizePath(item.path);
-      if (!path || /\.(exe|dll|so|dylib)$/i.test(path)) continue;
-      const file = await getFile(game.id, path);
-      if (file) entries[path] = new Uint8Array(await file.data.arrayBuffer());
-    }
+    paths.push(...(await listPaths(game.id)).map((item) => normalizePath(item.path)));
   }
-  if (!Object.keys(entries).some((p) => /^data\/system\.rv?data2?$/i.test(p) || /^data\/system\.rxdata$/i.test(p))) {
+  const usablePaths = paths.filter((path) => path && !/\.(exe|dll|so|dylib)$/i.test(path));
+  if (!usablePaths.some((p) => /^data\/system\.rv?data2?$/i.test(p) || /^data\/system\.rxdata$/i.test(p))) {
     throw new Error("RPG Maker Data/System 파일을 찾지 못했습니다. 게임 루트 폴더를 연결했는지 확인해 주세요.");
   }
-  return new Blob([zipSync(entries, { level: 0 })], { type: "application/zip" });
+  async function* entries(): AsyncGenerator<ZipEntry> {
+    for (const path of usablePaths) {
+      const blob = source ? await source.blob(path) : (await getFile(game.id, path))?.data;
+      if (blob) yield { path, data: blob };
+    }
+  }
+  // RGSS는 압축보다 안정적인 순차 읽기가 중요하므로 전체 파일을 저장 방식으로 묶는다.
+  return buildZip(entries(), undefined, { storeAll: true });
 }
 
 export function LegacyRpgPlayer({ game, onReady, onError }: Props) {
