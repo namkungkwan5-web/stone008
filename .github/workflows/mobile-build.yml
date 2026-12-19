@@ -234,8 +234,9 @@ jobs:
           flags="${flags//lib\//$root\/lib\/}"
           flags="${flags//-Llib/-L$root\/lib}"
           printf '%s\n' "$flags" > .ci/mkxp-z/ios-link-flags.txt
-          include_dir="$(dirname "$(find "$package_root" -type f -name app_bridge.h -print -quit)")"
-          cp -R "$include_dir"/* ios/App/App/
+          engine_header="$(find .ci/mkxp-z/unpacked -type f -name app_bridge.h -print -quit)"
+          test -n "$engine_header"
+          cp -R "$(dirname "$engine_header")/." ios/App/App/
 
       - name: mkxp-z가 링크된 iOS Simulator 빌드
         shell: bash
