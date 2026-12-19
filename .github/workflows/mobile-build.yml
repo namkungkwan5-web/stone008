@@ -1,0 +1,192 @@
+name: 모바일 빌드
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      build_native_engines:
+        description: "mkxp-z 네이티브 엔진 artifact도 빌드"
+        required: false
+        default: false
+        type: boolean
+
+env:
+  NODE_VERSION: "22"
+  JAVA_VERSION: "21"
+
+jobs:
+  web-check:
+    name: 웹 타입 검사 및 빌드
+    runs-on: ubuntu-24.04
+    steps:
+      - name: 소스 체크아웃
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Node.js 설정
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: pnpm 활성화
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11.25.0
+
+      - name: 의존성 설치
+        run: pnpm install --frozen-lockfile
+
+      - name: 타입 검사
+        run: pnpm typecheck
+
+      - name: 프로덕션 웹 빌드
+        run: pnpm build
+
+  android-app:
+    name: Android Capacitor debug APK
+    runs-on: ubuntu-24.04
+    needs: web-check
+    steps:
+      - name: 소스 체크아웃
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Node.js 설정
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: pnpm 활성화
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11.25.0
+
+      - name: Java 설정
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+          cache: gradle
+
+      - name: Android SDK 설정
+        uses: android-actions/setup-android@v3
+        with:
+          packages: "platform-tools platforms;android-36 build-tools;36.0.0"
+
+      - name: 의존성 설치
+        run: pnpm install --frozen-lockfile
+
+      - name: 웹 빌드 및 Capacitor 동기화
+        run: pnpm build && pnpm cap:sync
+
+      - name: Android debug APK 빌드
+        working-directory: android
+        run: ./gradlew assembleDebug --no-daemon
+
+      - name: APK 업로드
+        uses: actions/upload-artifact@v4
+        with:
+          name: joiplay-web-android-debug
+          path: android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+
+  ios-simulator:
+    name: iOS Simulator unsigned build
+    runs-on: macos-14
+    needs: web-check
+    steps:
+      - name: 소스 체크아웃
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Node.js 설정
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: pnpm 활성화
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11.25.0
+
+      - name: 의존성 설치
+        run: pnpm install --frozen-lockfile
+
+      - name: 웹 빌드 및 Capacitor 동기화
+        run: pnpm build && pnpm cap:sync
+
+      - name: iOS Simulator 빌드
+        run: >-
+          xcodebuild
+          -project ios/App/App.xcodeproj
+          -scheme App
+          -sdk iphonesimulator
+          -configuration Debug
+          -destination 'generic/platform=iOS Simulator'
+          -derivedDataPath ios/build
+          CODE_SIGNING_ALLOWED=NO
+          CODE_SIGNING_REQUIRED=NO
+          build
+
+      - name: iOS Simulator 산출물 업로드
+        uses: actions/upload-artifact@v4
+        with:
+          name: joiplay-web-ios-simulator
+          path: ios/build/Build/Products/Debug-iphonesimulator/App.app
+          if-no-files-found: error
+
+  mkxp-android-engine:
+    name: mkxp-z Android engine artifact
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.build_native_engines == true }}
+    runs-on: ubuntu-24.04
+    steps:
+      - name: 소스 체크아웃
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: mkxp-z Android arm64 빌드
+        working-directory: native/engines/mkxp-z-android-reworked
+        run: ./build.sh arm64-v8a
+
+      - name: mkxp-z APK 업로드
+        uses: actions/upload-artifact@v4
+        with:
+          name: mkxp-z-android-engine-arm64
+          path: native/engines/mkxp-z-android-reworked/dist/*.apk
+          if-no-files-found: error
+
+  mkxp-ios-engine:
+    name: mkxp-z iOS engine artifact
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.build_native_engines == true }}
+    runs-on: macos-14
+    steps:
+      - name: 소스 체크아웃
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Homebrew 의존성 설치
+        run: brew install autoconf automake libtool cmake pkg-config bison
+
+      - name: mkxp-z iOS 엔진 빌드
+        working-directory: native/engines/mkxp-z-apple-mobile
+        run: |
+          tools/build-deps-ios.sh iphonesimulator
+          tools/build-engine-ios.sh --sdk iphonesimulator
+          tools/build-deps-ios.sh iphoneos
+          tools/build-engine-ios.sh --sdk iphoneos
+          tools/package-ios.sh
+
+      - name: mkxp-z iOS 엔진 업로드
+        uses: actions/upload-artifact@v4
+        with:
+          name: mkxp-z-ios-engine
+          path: native/engines/mkxp-z-apple-mobile/mkxp-z-ios.tar.gz
+          if-no-files-found: error
