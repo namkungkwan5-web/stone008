@@ -1,0 +1,7 @@
+[submodule "native/engines/mkxp-z-android-reworked"]
+	path = native/engines/mkxp-z-android-reworked
+	url = https://github.com/BookerRues9/mkxp-z-android-reworked.git
+[submodule "native/engines/mkxp-z-apple-mobile"]
+	path = native/engines/mkxp-z-apple-mobile
+	url = https://github.com/mateo-m/mkxp-z-apple-mobile.git
+	branch = dev

@@ -25,15 +25,24 @@ ArkRPG 또는 Empo의 앱 바이너리·코드는 복사하지 않습니다. 엔
 - `capacitor.config.ts`: `com.joiplay.web`, `dist`를 앱 자산으로 사용
 - `android/`, `ios/`: Capacitor 플랫폼 프로젝트
 - `src/lib/native-rgss.ts`: `JoiNativeRgss` Capacitor 플러그인을 `window.__joiNativeRgss`에 연결
+- `android/app/src/main/java/com/joiplay/web/JoiNativeRgssPlugin.java`: Android 폴더 선택·보안 URI 권한 저장 골격
+- `ios/App/App/JoiNativeRgssPlugin.swift`: iOS 플러그인 등록·엔진 연결 골격
 - 명령: `pnpm build && pnpm cap:sync`
 
-현재 Sandbox에서는 Xcode/macOS 서명과 실제 Android NDK 엔진 빌드를 수행할 수 없습니다. 따라서 플랫폼 셸은 준비되었지만, `JoiNativeRgss`의 Swift/Kotlin 구현과 mkxp-z 네이티브 엔진은 다음 단계에서 별도 native target으로 추가해야 합니다.
+엔진 소스는 앱 코드에 복사하지 않고 다음 공개 저장소를 submodule로 연결했습니다.
+
+- `native/engines/mkxp-z-android-reworked`: Android/Linux/iOS용 mkxp-z 포팅
+- `native/engines/mkxp-z-apple-mobile`: Apple 플랫폼용 mkxp-z 포팅
+
+처음 체크아웃할 때는 `git submodule update --init --recursive`를 실행합니다. 두 엔진은 GPL 계열 라이선스이므로 배포 시 해당 저장소의 소스 제공·저작권 고지·라이선스 조건을 함께 유지해야 합니다.
+
+현재 Sandbox에서는 Xcode/macOS 서명과 실제 Android SDK/NDK 엔진 빌드를 수행할 수 없습니다. 따라서 플랫폼 셸, 폴더 선택, 플러그인 계약과 엔진 submodule은 준비했지만, `launch`의 실제 mkxp-z 세션 호출과 iOS security-scoped bookmark 저장은 플랫폼 빌드 환경에서 마무리해야 합니다.
 
 ## 구현 순서
 
-1. Capacitor 앱에 iOS `mkxp-z-apple-mobile` 또는 Android `mkxp-z-android-reworked` 엔진을 별도 native target으로 빌드합니다.
+1. Android Studio/NDK 또는 macOS/Xcode에서 submodule의 엔진을 별도 native target으로 빌드합니다. 엔진 전체를 Capacitor 웹 번들에 넣지 않습니다.
 2. 네이티브 파일 선택 결과와 게임 ID를 연결하고 앱 sandbox 경로를 저장합니다.
-3. Swift/Kotlin 브리지를 `window.__joiNativeRgss`에 연결합니다.
+3. Swift/Kotlin `JoiNativeRgss` 플러그인을 등록하고 `window.__joiNativeRgss`에 연결합니다.
 4. XP/VX/VX Ace별 Ruby 버전과 `mkxp.json` 설정을 전달합니다.
 5. RTP 경로, 세이브 경로, 터치·게임패드 매핑, 엔진 종료 상태를 테스트합니다.
 
