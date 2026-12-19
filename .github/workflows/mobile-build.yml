@@ -229,7 +229,7 @@ jobs:
           sim_link="$(find .ci/mkxp-z/unpacked -path '*/iphonesimulator/LINK' -print -quit)"
           test -n "$sim_link"
           root="$(dirname "$sim_link")"
-          flags="$(python3 -c 'import sys; p, r = sys.argv[1:]; s = open(p, encoding="utf-8").read(); print(s.replace("lib/", r + "/lib/").replace("-Llib", "-L" + r + "/lib"), end="")' "$sim_link" "$root")"
+          flags="$(awk -v root="$root" '{ gsub(/lib\//, root "/lib/"); gsub(/-Llib/, "-L" root "/lib"); print }' "$sim_link")"
           printf '%s\n' "$flags" > .ci/mkxp-z/ios-link-flags.txt
 
       - name: mkxp-z가 링크된 iOS Simulator 빌드
