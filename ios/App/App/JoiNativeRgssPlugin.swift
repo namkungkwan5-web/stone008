@@ -114,7 +114,10 @@ public class JoiNativeRgssPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPickerD
         do {
             let url = try URL(
                 resolvingBookmarkData: data,
-                options: [.withSecurityScope],
+                // iOS SDK에서는 withSecurityScope가 지원되지 않는다.
+                // UIDocumentPicker가 발급한 bookmark 자체가 보안 범위를
+                // 보존하므로 해석 시 옵션 없이 복원하고 접근을 시작한다.
+                options: [],
                 relativeTo: nil,
                 bookmarkDataIsStale: &stale
             )

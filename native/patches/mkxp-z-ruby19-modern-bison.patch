@@ -1,0 +1,34 @@
+Skip Ruby 1.9's legacy ytab.sed yydestruct rewrite when generating with
+modern Bison. Modern Bison already threads %parse-param through yyparse and
+yydestruct; the old rewrite adds a duplicate parser local and a three-argument
+macro, which conflicts with the four-argument calls emitted by Bison 3.x.
+
+--- a/tool/ytab.sed
++++ b/tool/ytab.sed
+@@ -11,26 +11,6 @@
+ a\
+ #endif
+ }
+-/^yydestruct.*yymsg/,/#endif/{
+-  /^yydestruct/{
+-    /parser/!{
+-      h
+-      s/^/ruby_parser_&/
+-      s/)$/, parser)/
+-      /\*/s/parser)$/struct parser_params *&/
+-    }
+-  }
+-  /^#endif/{
+-    x
+-    /^./{
+-      i\
+-    struct parser_params *parser;
+-      a\
+-#define yydestruct(m, t, v) ruby_parser_yydestruct(m, t, v, parser)
+-    }
+-    x
+-  }
+-}
+ s/^\([ 	]*\)\(yyerror[ 	]*([ 	]*parser,\)/\1parser_\2/
+ s!^ *extern char \*getenv();!/* & */!
+ s/^\(#.*\)".*\.tab\.c"/\1"parse.c"/

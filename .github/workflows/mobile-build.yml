@@ -125,6 +125,9 @@ jobs:
         working-directory: native/engines/mkxp-z-apple-mobile
         run: |
           printf '\npatch:%s\n' "$GITHUB_WORKSPACE/native/patches/mkxp-z-ruby31-openssl-ios.patch" >> deps/ruby31.patches.lst
+          # 최신 Bison이 이미 생성하는 parse-param/yydestruct 인자를
+          # Ruby 1.9의 오래된 ytab.sed가 중복 변환하지 않도록 보정한다.
+          printf '\npatch:%s\n' "$GITHUB_WORKSPACE/native/patches/mkxp-z-ruby19-modern-bison.patch" >> deps/ruby19.patches.lst
 
       - name: Simulator 의존성과 Ruby 확장 빌드
         id: simulator_engine
