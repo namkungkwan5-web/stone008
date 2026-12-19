@@ -122,6 +122,8 @@ jobs:
           echo "$(brew --prefix bison)/bin" >> "$GITHUB_PATH"
 
       - name: Simulator 의존성과 Ruby 확장 빌드
+        id: simulator_engine
+        continue-on-error: true
         working-directory: native/engines/mkxp-z-apple-mobile
         run: |
           MAKEFLAGS=-j1 tools/build-deps-ios.sh iphonesimulator
@@ -139,6 +141,10 @@ jobs:
           find deps/sources/ruby/ext -name '*.a' -print 2>/dev/null || true
           echo '--- Ruby extension archive symbols ---'
           nm deps/build-iphonesimulator-arm64/lib/libruby.3.1-ext.a 2>/dev/null | grep -E 'Init_(openssl|socket)' || true
+
+      - name: Simulator 엔진 실패 확정
+        if: ${{ steps.simulator_engine.outcome == 'failure' }}
+        run: exit 1
 
       - name: Device 의존성과 엔진 빌드
         working-directory: native/engines/mkxp-z-apple-mobile
