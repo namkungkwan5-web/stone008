@@ -176,7 +176,7 @@ jobs:
   ios-simulator-integrated:
     name: iOS Simulator integrated mkxp-z build
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.build_native_engines == true && inputs.build_ios == true }}
-    runs-on: macos-14
+    runs-on: macos-15-intel
     needs: [web-check, mkxp-ios-engine]
     steps:
       - name: 소스 체크아웃
@@ -228,6 +228,7 @@ jobs:
             -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath ios/build-integrated \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
+            ARCHS=arm64 ONLY_ACTIVE_ARCH=YES \
             LIBRARY_SEARCH_PATHS="$(PWD)/.ci/mkxp-z/unpacked/iphonesimulator/lib" \
             OTHER_LDFLAGS="$flags" build
 
