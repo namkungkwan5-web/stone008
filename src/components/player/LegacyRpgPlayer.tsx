@@ -8,7 +8,7 @@ import type { Game } from "../../lib/types";
 
 type Props = { game: Game; onReady?: () => void; onError?: (message: string) => void };
 
-// 앱에 코어를 강제 포함하지 않기 위한 공개 mkxp-z Emscripten 빌드.
+// RGSS1/2/3 실행을 위한 공개 mkxp-z Emscripten 빌드.
 // 배포 시에는 라이선스를 확인한 뒤 자체 호스팅 URL로 교체할 수 있다.
 const CORE_JS = "https://white-axe.github.io/mkxp-z-libretro-emscripten/nostalgist-crysalis/mkxp-z_libretro.js";
 const CORE_WASM = "https://white-axe.github.io/mkxp-z-libretro-emscripten/nostalgist-crysalis/mkxp-z_libretro.wasm";
@@ -48,10 +48,10 @@ export function LegacyRpgPlayer({ game, onReady, onError }: Props) {
     let cancelled = false;
     const start = async () => {
       try {
-        setStatus("게임 데이터를 mkxp-z 형식으로 준비하는 중…");
+        setStatus("RGSS 게임 데이터를 mkxp-z 형식으로 준비하는 중…");
         const archive = await makeGameArchive(game);
         if (cancelled || !canvasRef.current) return;
-        setStatus("mkxp-z WASM 코어를 불러오는 중…");
+        setStatus("RGSS mkxp-z WASM 엔진을 불러오는 중…");
         const emulator = await Nostalgist.launch({
           core: "mkxp-z",
           element: canvasRef.current,
@@ -62,7 +62,7 @@ export function LegacyRpgPlayer({ game, onReady, onError }: Props) {
           retroarchConfig: { video_fullscreen: false },
           retroarchCoreConfig: {},
           onLog: ({ message, level }: { message: string; level: string }) => {
-            if (level === "error") console.warn("[mkxp-z]", message);
+            if (level === "error") console.warn("[RGSS/mkxp-z]", message);
           },
         });
         if (cancelled) {
@@ -74,7 +74,7 @@ export function LegacyRpgPlayer({ game, onReady, onError }: Props) {
         onReady?.();
       } catch (error) {
         const detail = error instanceof Error ? error.message : String(error);
-        const message = `mkxp-z WASM 실행에 실패했습니다. 공개 코어를 불러오려면 인터넷 연결과 CORS가 필요합니다. ${detail}`;
+        const message = `RGSS(mkxp-z) WASM 엔진 실행에 실패했습니다. 공개 엔진을 불러오려면 인터넷 연결과 CORS가 필요합니다. ${detail}`;
         setStatus(message);
         onError?.(message);
       }

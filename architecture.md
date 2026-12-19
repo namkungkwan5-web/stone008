@@ -20,10 +20,10 @@ JoiPlay Web은 서버·로그인·원격 데이터베이스 없이 사용자가 
 각 `GameTypeInfo`에는 실행 방식이 함께 기록됩니다.
 
 - `web`: MV/MZ, HTML, TyranoBuilder, Construct, Electron/NW.js를 iframe과 Service Worker 가상 파일 시스템으로 실행
-- `wasm`: Flash는 Ruffle, XP/VX/VX Ace는 mkxp-z libretro/Emscripten 코어를 Canvas에 연결
+- `wasm`: Flash는 Ruffle, XP/VX/VX Ace는 RGSS1/2/3을 구현하는 mkxp-z libretro/Emscripten 엔진을 Canvas에 연결
 - `native`: 웹에서는 보관·설정만 가능하며 Capacitor 앱의 네이티브 엔진 어댑터가 담당할 영역
 
-XP/VX/VX Ace는 원본 `Game.exe`를 실행하지 않습니다. 브라우저에서 읽은 게임 파일 중 실행에 필요한 데이터·리소스를 메모리 ZIP으로 구성해 mkxp-z 코어에 전달합니다. 공개 코어를 앱에 강제 포함하지 않는 현재 구현은 네트워크와 CORS에 의존하며, 배포 안정화 단계에서 라이선스를 검토한 자체 호스팅 또는 앱 번들 코어로 교체할 수 있습니다.
+XP/VX/VX Ace는 원본 `Game.exe`를 실행하지 않습니다. 브라우저에서 읽은 게임 파일 중 실행에 필요한 데이터·리소스를 메모리 ZIP으로 구성해 RGSS 호환 mkxp-z 엔진에 전달합니다. 공개 엔진을 앱에 강제 포함하지 않는 현재 구현은 네트워크와 CORS에 의존하며, 배포 안정화 단계에서 라이선스를 검토한 자체 호스팅 또는 앱 번들 엔진으로 교체할 수 있습니다.
 
 Capacitor 확장 시에는 다음 경계를 유지합니다.
 

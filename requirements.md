@@ -18,7 +18,7 @@
 - MV/MZ/NW.js: 게임 폴더의 HTML을 Service Worker 가상 파일 시스템과 Joi 브리지로 실행
 - HTML/TyranoBuilder/Construct: iframe 기반 실행
 - Flash: Ruffle 실행
-- XP/VX/VX Ace: `Game.exe`를 실행하지 않고 게임 데이터·리소스를 mkxp-z WASM에 전달
+- XP/VX/VX Ace: `Game.exe`를 실행하지 않고 게임 데이터·리소스를 RGSS1/2/3 호환 mkxp-z WASM 엔진에 전달
 - XP/VX/VX Ace의 WASM 코어가 없거나 네트워크/CORS가 차단되면 원인을 한글로 표시
 - Capacitor 확장 시 Files/Storage Access Framework와 네이티브 RGSS 실행기를 별도 어댑터로 연결
 - 임의 Windows `.exe` 직접 실행은 지원하지 않으며 네이티브 실행기 확장 대상으로 안내

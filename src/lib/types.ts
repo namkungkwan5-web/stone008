@@ -33,7 +33,7 @@ export const GAME_TYPES: GameTypeInfo[] = [
     color: "#c2410c",
     execution: "wasm",
     runnable: true,
-    hint: "mkxp-z WASM 코어로 실행합니다. 코어 로딩을 위해 인터넷 연결이 필요하며 Game.exe는 실행하지 않습니다.",
+    hint: "RGSS1용 mkxp-z WASM 엔진으로 실행합니다. 코어 로딩을 위해 인터넷 연결이 필요하며 Game.exe는 실행하지 않습니다.",
   },
   {
     id: "rpgm_vx",
@@ -42,7 +42,7 @@ export const GAME_TYPES: GameTypeInfo[] = [
     color: "#0f766e",
     execution: "wasm",
     runnable: true,
-    hint: "mkxp-z WASM 코어로 실행합니다. 코어 로딩을 위해 인터넷 연결이 필요하며 Game.exe는 실행하지 않습니다.",
+    hint: "RGSS2용 mkxp-z WASM 엔진으로 실행합니다. 코어 로딩을 위해 인터넷 연결이 필요하며 Game.exe는 실행하지 않습니다.",
   },
   {
     id: "rpgm_vxace",
@@ -51,7 +51,7 @@ export const GAME_TYPES: GameTypeInfo[] = [
     color: "#15803d",
     execution: "wasm",
     runnable: true,
-    hint: "mkxp-z WASM 코어로 실행합니다. 코어 로딩을 위해 인터넷 연결이 필요하며 Game.exe는 실행하지 않습니다.",
+    hint: "RGSS3용 mkxp-z WASM 엔진으로 실행합니다. 코어 로딩을 위해 인터넷 연결이 필요하며 Game.exe는 실행하지 않습니다.",
   },
   {
     id: "renpy",
