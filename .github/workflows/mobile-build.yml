@@ -230,11 +230,9 @@ jobs:
           test -n "$sim_link"
           root="$(dirname "$sim_link")"
           test -d "$root/lib"
-          rm -rf ios/App/engine-libs
-          ln -s "$PWD/$root/lib" ios/App/engine-libs
+          rm -rf ios/App/lib
+          ln -s "$PWD/$root/lib" ios/App/lib
           flags="$(cat "$sim_link")"
-          flags="${flags//lib\//engine-libs\/}"
-          flags="${flags//-Llib/-Lengine-libs}"
           printf '%s\n' "$flags" > .ci/mkxp-z/ios-link-flags.txt
 
       - name: mkxp-z가 링크된 iOS Simulator 빌드
@@ -250,7 +248,7 @@ jobs:
             -derivedDataPath ios/build-integrated \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
             ARCHS=arm64 ONLY_ACTIVE_ARCH=YES \
-          LIBRARY_SEARCH_PATHS="$PWD/ios/App/engine-libs" \
+          LIBRARY_SEARCH_PATHS="$PWD/ios/App/lib" \
             OTHER_LDFLAGS="$flags" build
 
       - name: 엔진 runtime assets를 앱 bundle에 복사
