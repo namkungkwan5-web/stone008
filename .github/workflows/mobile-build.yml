@@ -231,7 +231,8 @@ jobs:
           root="$(dirname "$sim_link")"
           test -d "$root/lib"
           rm -rf ios/App/lib
-          ln -s "$PWD/$root/lib" ios/App/lib
+          mkdir -p ios/App
+          cp -R "$root/lib" ios/App/lib
           flags="$(cat "$sim_link")"
           printf '%s\n' "$flags" > .ci/mkxp-z/ios-link-flags.txt
 
