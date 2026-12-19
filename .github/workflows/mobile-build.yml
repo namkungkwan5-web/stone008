@@ -128,7 +128,7 @@ jobs:
           MAKEFLAGS=-j1 tools/build-engine-ios.sh --sdk iphonesimulator
 
       - name: Ruby 확장 진단 로그 보존
-        if: ${{ failure() }}
+        if: ${{ always() }}
         working-directory: native/engines/mkxp-z-apple-mobile
         run: |
           echo '--- generated extension targets ---'
