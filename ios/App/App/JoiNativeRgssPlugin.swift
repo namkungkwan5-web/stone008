@@ -10,9 +10,9 @@ public class JoiNativeRgssPlugin: CAPPlugin, CAPBridgedPlugin {
     public let identifier = "JoiNativeRgssPlugin"
     public let jsName = "JoiNativeRgss"
     public let pluginMethods: [CAPPluginMethod] = [
-        CAPPluginMethod(name: "resolveGameRoot", returnType: CAPPluginReturnType.promise),
-        CAPPluginMethod(name: "launch", returnType: CAPPluginReturnType.promise),
-        CAPPluginMethod(name: "stop", returnType: CAPPluginReturnType.promise),
+        CAPPluginMethod(name: "resolveGameRoot", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "launch", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "stop", returnType: CAPPluginReturnPromise),
     ]
 
     @objc func resolveGameRoot(_ call: CAPPluginCall) {
