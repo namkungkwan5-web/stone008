@@ -232,10 +232,10 @@ jobs:
           test -d "$root/lib"
           rm -rf ios/App/engine-libs
           ln -s "$PWD/$root/lib" ios/App/engine-libs
-	          flags="$(cat "$sim_link")"
-	          flags="${flags//lib\//engine-libs\/}"
-	          flags="${flags//-Llib/-Lengine-libs}"
-	          printf '%s\n' "$flags" > .ci/mkxp-z/ios-link-flags.txt
+          flags="$(cat "$sim_link")"
+          flags="${flags//lib\//engine-libs\/}"
+          flags="${flags//-Llib/-Lengine-libs}"
+          printf '%s\n' "$flags" > .ci/mkxp-z/ios-link-flags.txt
 
       - name: mkxp-z가 링크된 iOS Simulator 빌드
         shell: bash
