@@ -251,6 +251,10 @@ jobs:
           flags="$(cat .ci/mkxp-z/ios-link-flags.txt)"
           sim_root="$(find .ci/mkxp-z/unpacked -type d -name iphonesimulator -print -quit)"
           test -n "$sim_root"
+          flags="$(printf '%s' "$flags" | sed "s#lib/#$PWD/ios/App/lib/#g; s#-Llib#-L$PWD/ios/App/lib#g")"
+          flags="${flags//-lANGLE_static/}"
+          flags="${flags//-lEGL_static/}"
+          flags="${flags//-lGLESv2_static/}"
           xcodebuild -project ios/App/App.xcodeproj -scheme App \
             -sdk iphonesimulator -configuration Debug \
             -destination 'generic/platform=iOS Simulator' \
