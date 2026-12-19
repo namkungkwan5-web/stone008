@@ -18,6 +18,17 @@ JoiPlay Web의 React 라이브러리는 `window.__joiNativeRgss` 브리지가 �
 
 ArkRPG 또는 Empo의 앱 바이너리·코드는 복사하지 않습니다. 엔진을 배포할 때 각 저장소의 소스 제공, 저작권 고지, GPL 및 추가 조건을 지켜야 합니다. 게임과 RTP 파일은 사용자가 합법적으로 보유하고 직접 가져오는 구조로 유지합니다.
 
+## 현재 Capacitor 셸
+
+프로젝트에는 Node 22와 호환되는 Capacitor 8.7.1 기반 Android/iOS 셸이 생성되어 있습니다.
+
+- `capacitor.config.ts`: `com.joiplay.web`, `dist`를 앱 자산으로 사용
+- `android/`, `ios/`: Capacitor 플랫폼 프로젝트
+- `src/lib/native-rgss.ts`: `JoiNativeRgss` Capacitor 플러그인을 `window.__joiNativeRgss`에 연결
+- 명령: `pnpm build && pnpm cap:sync`
+
+현재 Sandbox에서는 Xcode/macOS 서명과 실제 Android NDK 엔진 빌드를 수행할 수 없습니다. 따라서 플랫폼 셸은 준비되었지만, `JoiNativeRgss`의 Swift/Kotlin 구현과 mkxp-z 네이티브 엔진은 다음 단계에서 별도 native target으로 추가해야 합니다.
+
 ## 구현 순서
 
 1. Capacitor 앱에 iOS `mkxp-z-apple-mobile` 또는 Android `mkxp-z-android-reworked` 엔진을 별도 native target으로 빌드합니다.

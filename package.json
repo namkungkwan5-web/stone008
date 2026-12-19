@@ -9,9 +9,15 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview --host 0.0.0.0 --port 3000",
     "typecheck": "tsc -b --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "cap:sync": "cap sync",
+    "cap:android": "cap open android",
+    "cap:ios": "cap open ios"
   },
   "dependencies": {
+    "@capacitor/android": "^8.7.1",
+    "@capacitor/core": "^8.7.1",
+    "@capacitor/ios": "^8.7.1",
     "fflate": "0.8.4",
     "idb": "8.0.4",
     "libarchive.js": "2.0.2",
@@ -22,6 +28,7 @@
     "zustand": "5.0.8"
   },
   "devDependencies": {
+    "@capacitor/cli": "^8.7.1",
     "@types/react": "19.1.8",
     "@types/react-dom": "19.1.6",
     "@vitejs/plugin-react": "4.6.0",

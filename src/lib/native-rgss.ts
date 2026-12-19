@@ -1,3 +1,4 @@
+import { Capacitor, registerPlugin } from "@capacitor/core";
 import type { GameType } from "./types";
 
 export interface NativeRgssBridge {
@@ -8,6 +9,19 @@ export interface NativeRgssBridge {
   stop(): Promise<void>;
 }
 
+interface NativeRgssPlugin {
+  resolveGameRoot(options: { gameId: string }): Promise<{ rootPath: string | null }>;
+  launch(request: {
+    gameId: string;
+    gameType: Extract<GameType, "rpgm_xp" | "rpgm_vx" | "rpgm_vxace">;
+    title: string;
+    rootPath: string;
+  }): Promise<void>;
+  stop(): Promise<void>;
+}
+
+const NativeRgssPlugin = registerPlugin<NativeRgssPlugin>("JoiNativeRgss");
+
 declare global {
   interface Window {
     __joiNativeRgss?: NativeRgssBridge;
@@ -17,4 +31,23 @@ declare global {
 export function getNativeRgssBridge(): NativeRgssBridge | null {
   if (typeof window === "undefined") return null;
   return window.__joiNativeRgss ?? null;
+}
+
+/** 네이티브 플랫폼에서만 Capacitor RGSS 플러그인을 기존 실행 계약에 연결한다. */
+export function installNativeRgssBridge(): void {
+  if (typeof window === "undefined" || !Capacitor.isNativePlatform()) return;
+  if (window.__joiNativeRgss) return;
+
+  window.__joiNativeRgss = {
+    async resolveGameRoot(gameId) {
+      const result = await NativeRgssPlugin.resolveGameRoot({ gameId });
+      return result.rootPath;
+    },
+    launch(request) {
+      return NativeRgssPlugin.launch(request);
+    },
+    stop() {
+      return NativeRgssPlugin.stop();
+    },
+  };
 }
