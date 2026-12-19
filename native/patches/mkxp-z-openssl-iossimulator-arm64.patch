@@ -1,0 +1,14 @@
+Build OpenSSL for the arm64 iOS Simulator. The generic iossimulator-xcrun
+configuration leaves the architecture unspecified and produces x86_64 archives
+on the Intel runner, which are rejected when Ruby's arm64 Simulator probe links
+libcrypto.
+
+--- a/deps/common.make
++++ b/deps/common.make
+@@ -478,7 +478,7 @@
+ OPENSSL_CONFIGURE_FLAGS := -miphoneos-version-min=$(MINIMUM_REQUIRED)
+ ifeq ($(SDK),iphonesimulator)
+-OPENSSL_CONFIGURE_TARGET := iossimulator-xcrun
++OPENSSL_CONFIGURE_TARGET := iossimulator-arm64-xcrun
+ OPENSSL_CONFIGURE_FLAGS := -mios-simulator-version-min=$(MINIMUM_REQUIRED)
+ endif
