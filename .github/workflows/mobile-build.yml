@@ -148,12 +148,13 @@ jobs:
               1,
           )
           needle = "    cp -R \"$tree/ruby-stdlib\" \"$STAGE/$sdk/ruby-stdlib\"\n"
-          addition = """    angle_tree=\"$DEPS/ANGLE/$sdk/lib\"
-          for lib in $ANGLE_LIBS; do
-              test -f \"$angle_tree/$lib\"
-              cp \"$angle_tree/$lib\" \"$STAGE/$sdk/lib/\"
-          done
-"""
+          addition = (
+              "    angle_tree=\"$DEPS/ANGLE/$sdk/lib\"\n"
+              "    for lib in $ANGLE_LIBS; do\n"
+              "        test -f \"$angle_tree/$lib\"\n"
+              "        cp \"$angle_tree/$lib\" \"$STAGE/$sdk/lib/\"\n"
+              "    done\n"
+          )
           if needle not in text:
               raise SystemExit("package-ios.sh insertion point not found")
           text = text.replace(needle, addition + needle, 1)
