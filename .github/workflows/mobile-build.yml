@@ -54,7 +54,7 @@ jobs:
   ios-simulator:
     name: iOS Simulator unsigned build
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.build_ios == true }}
-    runs-on: macos-14
+    runs-on: macos-15-intel
     needs: web-check
     steps:
       - name: 소스 체크아웃
@@ -101,7 +101,7 @@ jobs:
   mkxp-ios-engine:
     name: mkxp-z iOS engine artifact
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.build_native_engines == true && inputs.build_ios == true }}
-    runs-on: macos-14
+    runs-on: macos-15-intel
     steps:
       - name: 소스 체크아웃
         uses: actions/checkout@v4
