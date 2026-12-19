@@ -226,34 +226,41 @@ jobs:
           test -n "$archive"
           mkdir -p .ci/mkxp-z/unpacked
           tar -xzf "$archive" -C .ci/mkxp-z/unpacked
-          test -f .ci/mkxp-z/unpacked/iphonesimulator/LINK
-          root="$PWD/.ci/mkxp-z/unpacked/iphonesimulator"
-          flags="$(cat .ci/mkxp-z/unpacked/iphonesimulator/LINK)"
+          sim_link="$(find .ci/mkxp-z/unpacked -path '*/iphonesimulator/LINK' -print -quit)"
+          test -n "$sim_link"
+          root="$(dirname "$sim_link")"
+          package_root="$(dirname "$root")"
+          flags="$(cat "$sim_link")"
           flags="${flags//lib\//$root\/lib\/}"
           flags="${flags//-Llib/-L$root\/lib}"
           printf '%s\n' "$flags" > .ci/mkxp-z/ios-link-flags.txt
-          cp -R .ci/mkxp-z/unpacked/include/* ios/App/App/
+          include_dir="$(dirname "$(find "$package_root" -type f -name app_bridge.h -print -quit)")"
+          cp -R "$include_dir"/* ios/App/App/
 
       - name: mkxp-z가 링크된 iOS Simulator 빌드
         shell: bash
         run: |
           set -euo pipefail
           flags="$(cat .ci/mkxp-z/ios-link-flags.txt)"
+          sim_root="$(find .ci/mkxp-z/unpacked -type d -path '*/iphonesimulator' -print -quit)"
+          test -n "$sim_root"
           xcodebuild -project ios/App/App.xcodeproj -scheme App \
             -sdk iphonesimulator -configuration Debug \
             -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath ios/build-integrated \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
             ARCHS=arm64 ONLY_ACTIVE_ARCH=YES \
-            LIBRARY_SEARCH_PATHS="$(PWD)/.ci/mkxp-z/unpacked/iphonesimulator/lib" \
+            LIBRARY_SEARCH_PATHS="$PWD/$sim_root/lib" \
             OTHER_LDFLAGS="$flags" build
 
       - name: 엔진 runtime assets를 앱 bundle에 복사
         run: |
           app='ios/build-integrated/Build/Products/Debug-iphonesimulator/App.app'
+          package_root="$(dirname "$(find .ci/mkxp-z/unpacked -type d -path '*/iphonesimulator' -print -quit)")"
+          sim_root="$package_root/iphonesimulator"
           mkdir -p "$app/Assets.bundle" "$app/Ruby"
-          cp -R .ci/mkxp-z/unpacked/assets/. "$app/Assets.bundle/"
-          cp -R .ci/mkxp-z/unpacked/iphonesimulator/ruby-stdlib/. "$app/Ruby/"
+          cp -R "$package_root/assets/." "$app/Assets.bundle/"
+          cp -R "$sim_root/ruby-stdlib/." "$app/Ruby/"
 
       - name: 통합 iOS artifact 업로드
         uses: actions/upload-artifact@v4
