@@ -135,6 +135,31 @@ jobs:
           printf '\npatch:%s\n' "$GITHUB_WORKSPACE/native/patches/mkxp-z-ruby19-modern-bison.patch" >> deps/ruby19.patches.lst
           patch -p1 < "$GITHUB_WORKSPACE/native/patches/mkxp-z-openssl-iossimulator-arm64.patch"
 
+      - name: ANGLE 정적 라이브러리 패키징 패치 적용
+        working-directory: native/engines/mkxp-z-apple-mobile
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          path = Path("tools/package-ios.sh")
+          text = path.read_text()
+          text = text.replace(
+              "libfluidsynth.a\"\n",
+              "libfluidsynth.a\"\nANGLE_LIBS=\"libANGLE_static.a libEGL_static.a libGLESv2_static.a\"\n",
+              1,
+          )
+          needle = "    cp -R \"$tree/ruby-stdlib\" \"$STAGE/$sdk/ruby-stdlib\"\n"
+          addition = """    angle_tree=\"$DEPS/ANGLE/$sdk/lib\"
+          for lib in $ANGLE_LIBS; do
+              test -f \"$angle_tree/$lib\"
+              cp \"$angle_tree/$lib\" \"$STAGE/$sdk/lib/\"
+          done
+"""
+          if needle not in text:
+              raise SystemExit("package-ios.sh insertion point not found")
+          text = text.replace(needle, addition + needle, 1)
+          path.write_text(text)
+          PY
+
       - name: Simulator 의존성과 Ruby 확장 빌드
         id: simulator_engine
         continue-on-error: true
@@ -252,9 +277,6 @@ jobs:
           sim_root="$(find .ci/mkxp-z/unpacked -type d -name iphonesimulator -print -quit)"
           test -n "$sim_root"
           flags="$(printf '%s' "$flags" | sed "s#lib/#$PWD/ios/App/lib/#g; s#-Llib#-L$PWD/ios/App/lib#g")"
-          flags="${flags//-lANGLE_static/}"
-          flags="${flags//-lEGL_static/}"
-          flags="${flags//-lGLESv2_static/}"
           xcodebuild -project ios/App/App.xcodeproj -scheme App \
             -sdk iphonesimulator -configuration Debug \
             -destination 'generic/platform=iOS Simulator' \
