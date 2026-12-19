@@ -12,6 +12,11 @@ on:
         required: false
         default: false
         type: boolean
+      build_ios:
+        description: "사용 가능한 macOS runner에서 iOS 빌드"
+        required: false
+        default: false
+        type: boolean
 
 env:
   NODE_VERSION: "22"
@@ -97,6 +102,7 @@ jobs:
 
   ios-simulator:
     name: iOS Simulator unsigned build
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.build_ios == true }}
     runs-on: macos-14
     needs: web-check
     steps:
@@ -164,7 +170,7 @@ jobs:
 
   mkxp-ios-engine:
     name: mkxp-z iOS engine artifact
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.build_native_engines == true }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.build_native_engines == true && inputs.build_ios == true }}
     runs-on: macos-14
     steps:
       - name: 소스 체크아웃
