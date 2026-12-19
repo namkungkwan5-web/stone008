@@ -172,3 +172,75 @@ jobs:
           name: mkxp-z-ios-engine
           path: native/engines/mkxp-z-apple-mobile/mkxp-z-ios.tar.gz
           if-no-files-found: error
+
+  ios-simulator-integrated:
+    name: iOS Simulator integrated mkxp-z build
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.build_native_engines == true && inputs.build_ios == true }}
+    runs-on: macos-14
+    needs: [web-check, mkxp-ios-engine]
+    steps:
+      - name: 소스 체크아웃
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Node.js와 pnpm 설정
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.25.0
+
+      - name: 의존성 설치 및 웹 빌드
+        run: pnpm install --frozen-lockfile && pnpm build && pnpm cap:sync
+
+      - name: mkxp-z artifact 다운로드
+        uses: actions/download-artifact@v4
+        with:
+          name: mkxp-z-ios-engine
+          path: .ci/mkxp-z
+
+      - name: 엔진 archive 추출 및 link flags 생성
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="$(find .ci/mkxp-z -name 'mkxp-z-ios.tar.gz' -print -quit)"
+          test -n "$archive"
+          mkdir -p .ci/mkxp-z/unpacked
+          tar -xzf "$archive" -C .ci/mkxp-z/unpacked
+          test -f .ci/mkxp-z/unpacked/iphonesimulator/LINK
+          root="$PWD/.ci/mkxp-z/unpacked/iphonesimulator"
+          flags="$(cat .ci/mkxp-z/unpacked/iphonesimulator/LINK)"
+          flags="${flags//lib\//$root\/lib\/}"
+          flags="${flags//-Llib/-L$root\/lib}"
+          printf '%s\n' "$flags" > .ci/mkxp-z/ios-link-flags.txt
+          cp -R .ci/mkxp-z/unpacked/include/* ios/App/App/
+
+      - name: mkxp-z가 링크된 iOS Simulator 빌드
+        shell: bash
+        run: |
+          set -euo pipefail
+          flags="$(cat .ci/mkxp-z/ios-link-flags.txt)"
+          xcodebuild -project ios/App/App.xcodeproj -scheme App \
+            -sdk iphonesimulator -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath ios/build-integrated \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
+            LIBRARY_SEARCH_PATHS="$(PWD)/.ci/mkxp-z/unpacked/iphonesimulator/lib" \
+            OTHER_LDFLAGS="$flags" build
+
+      - name: 엔진 runtime assets를 앱 bundle에 복사
+        run: |
+          app='ios/build-integrated/Build/Products/Debug-iphonesimulator/App.app'
+          mkdir -p "$app/Assets.bundle" "$app/Ruby"
+          cp -R .ci/mkxp-z/unpacked/assets/. "$app/Assets.bundle/"
+          cp -R .ci/mkxp-z/unpacked/iphonesimulator/ruby-stdlib/. "$app/Ruby/"
+
+      - name: 통합 iOS artifact 업로드
+        uses: actions/upload-artifact@v4
+        with:
+          name: joiplay-web-ios-simulator-mkxp-z-integrated
+          path: ios/build-integrated/Build/Products/Debug-iphonesimulator/App.app
+          if-no-files-found: error

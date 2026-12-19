@@ -7,6 +7,8 @@ export interface NativeRgssBridge {
   /** ZIP 변환 없이 원본 게임 폴더를 RGSS 엔진에 전달한다. */
   launch(request: { gameId: string; gameType: Extract<GameType, "rpgm_xp" | "rpgm_vx" | "rpgm_vxace">; title: string; rootPath: string }): Promise<void>;
   stop(): Promise<void>;
+  pause(): Promise<void>;
+  resume(): Promise<void>;
 }
 
 interface NativeRgssPlugin {
@@ -18,6 +20,8 @@ interface NativeRgssPlugin {
     rootPath: string;
   }): Promise<void>;
   stop(): Promise<void>;
+  pause(): Promise<void>;
+  resume(): Promise<void>;
 }
 
 const NativeRgssPlugin = registerPlugin<NativeRgssPlugin>("JoiNativeRgss");
@@ -48,6 +52,12 @@ export function installNativeRgssBridge(): void {
     },
     stop() {
       return NativeRgssPlugin.stop();
+    },
+    pause() {
+      return NativeRgssPlugin.pause();
+    },
+    resume() {
+      return NativeRgssPlugin.resume();
     },
   };
 }
