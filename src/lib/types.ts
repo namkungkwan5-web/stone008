@@ -9,7 +9,8 @@ export type GameType =
   | "flash"
   | "tyrano"
   | "construct"
-  | "electron";
+  | "electron"
+  | "windows_exe";
 
 export interface GameTypeInfo {
   id: GameType;
@@ -67,6 +68,15 @@ export const GAME_TYPES: GameTypeInfo[] = [
   { id: "construct", label: "Construct 2/3", short: "C2/3", color: "#047857", execution: "web", runnable: true },
   { id: "flash", label: "Flash", short: "SWF", color: "#dc2626", execution: "wasm", runnable: true },
   { id: "electron", label: "Electron / NW.js", short: "NW", color: "#4338ca", execution: "web", runnable: true },
+  {
+    id: "windows_exe",
+    label: "Windows 실행 파일",
+    short: "EXE",
+    color: "#64748b",
+    execution: "native",
+    runnable: false,
+    hint: "일반 Windows .exe는 브라우저 보안 샌드박스에서 직접 실행할 수 없습니다. 압축을 변환하지 않고 내부의 MV/MZ 웹 파일 또는 RGSS Data/Graphics/Audio 구조만 자동 실행합니다.",
+  },
 ];
 
 export function gameTypeInfo(type: GameType): GameTypeInfo {

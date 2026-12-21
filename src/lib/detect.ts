@@ -56,7 +56,7 @@ export async function detectGame(src: FileSource, fallbackName = ""): Promise<De
     return EXE_EXTS.includes(e) && !lower[i].includes("/_commonredist/") && !lower[i].includes("/__redist/");
   });
   const pickExe = (names: string[]) =>
-    find((lc) => names.some((n) => lc.endsWith("/" + n) || lc === n)) ??
+    find((lc) => names.some((n) => lc.endsWith("/" + n) || lc === n) && extname(lc) === ".exe") ??
     find((lc) => !lc.includes("/") && EXE_EXTS.includes(extname(lc)));
 
   const detection = async (): Promise<Omit<Detection, "name" | "version" | "baseDir"> & { name?: string; version?: string; baseDir?: string }> => {
@@ -166,8 +166,11 @@ export async function detectGame(src: FileSource, fallbackName = ""): Promise<De
     }
 
     // ---- 실행 파일만 있는 경우 ----
+    // .exe 자체를 HTML로 취급하면 Service Worker가 바이너리를 iframe에
+    // 전달하게 되어 흰 화면 또는 브라우저 오류가 발생한다. 앞의 엔진
+    // 구조 감지가 모두 실패한 경우에만 명시적인 미지원 타입으로 보관한다.
     const anyExe = find((lc) => !lc.includes("/") && EXE_EXTS.includes(extname(lc)));
-    if (anyExe) return { type: "html", execPath: anyExe };
+    if (anyExe && extname(anyExe).toLowerCase() === ".exe") return { type: "windows_exe", execPath: anyExe };
 
     throw new Error("실행 가능한 게임 파일(HTML, EXE, SWF 등)을 찾을 수 없습니다.");
   };
