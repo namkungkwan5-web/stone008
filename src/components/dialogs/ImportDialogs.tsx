@@ -207,7 +207,7 @@ export function AddGameDialog() {
       const first = relPaths[0] ? relPaths[0].path.split("/")[0] : "Game";
       const webkit = (ents[0].file as File & { webkitRelativePath?: string }).webkitRelativePath;
       setFolderName(webkit ? webkit.split("/")[0] : first || "Game");
-      setExecs(ex.map(rel));
+      setExecs([...new Set([rel(det.execPath), ...ex.map(rel)])]);
       setType(det.type);
       setExecPath(rel(det.execPath));
       setName(det.name || "");
@@ -241,7 +241,7 @@ export function AddGameDialog() {
       setEntries(null);
       setLinkedHandle(handle);
       setFolderName(handle.name);
-      setExecs(ex);
+      setExecs([...new Set([det.execPath, ...ex])]);
       setType(det.type);
       setExecPath(det.execPath);
       setName(det.name || handle.name);
@@ -284,6 +284,10 @@ export function AddGameDialog() {
       const isHtml = /\.(html?|xhtml)$/.test(lc);
       const isIndex = /(^|\/)index\.html?$/.test(lc);
       if (type === "rpgm_mv" || type === "rpgm_mz") return isIndex ? 0 : isHtml ? 1 : isExe ? 20 : 10;
+      if (type === "rpgm_xp" || type === "rpgm_vx" || type === "rpgm_vxace") {
+        const isRgssData = /(^|\/)(data\/system\.(rxdata|rvdata|rvdata2)|game\.rgss3a|game\.rgssad)$/.test(lc);
+        return isRgssData ? 0 : isExe ? 20 : 10;
+      }
       if (type === "flash") return /\.swf$/.test(lc) ? 0 : isExe ? 20 : 10;
       if (type === "html" || type === "tyrano" || type === "construct") return isIndex ? 0 : isHtml ? 1 : isExe ? 20 : 10;
       return isExe ? 20 : 0;

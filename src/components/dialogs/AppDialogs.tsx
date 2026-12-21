@@ -233,7 +233,8 @@ const COMPAT: { type: string; level: "full" | "partial" | "none"; note: string }
   { type: "Construct 2/3", level: "partial", note: "WebGL 게임 실행. 플러그인별 호환성 차이 있음" },
   { type: "Flash (SWF)", level: "partial", note: "Ruffle 에뮬레이터로 실행 (인터넷 연결 시)" },
   { type: "Ren'Py", level: "none", note: "Python 엔진 필요 — 라이브러리에만 보관, 실행 불가" },
-  { type: "RPG Maker XP / VX / VX Ace", level: "none", note: "Ruby 스크립트 해석 필요 — 라이브러리에만 보관, 실행 불가" },
+  { type: "RPG Maker XP / VX / VX Ace", level: "partial", note: "RGSS용 mkxp-z WASM으로 실행하며, iOS native 엔진에서는 원본 폴더를 직접 실행. 대용량·일부 Ruby 플러그인은 native 경로 권장" },
+  { type: "일반 Windows .exe", level: "none", note: "브라우저에서 직접 실행 불가 — 내부 MV/MZ 또는 RGSS 구조가 감지될 때만 해당 엔진으로 자동 실행" },
 ];
 
 export function HelpDialog({ compatOnly = false }: { compatOnly?: boolean }) {
@@ -245,7 +246,7 @@ export function HelpDialog({ compatOnly = false }: { compatOnly?: boolean }) {
           <h3 style={{ margin: "0 0 8px" }}>게임 추가하기</h3>
           <ol style={{ marginTop: 0, paddingLeft: 20, lineHeight: 1.7, fontSize: 14 }}>
             <li>오른쪽 아래 <b>+</b> 버튼에서 <b>게임 추가</b>(폴더 선택), <b>압축 파일 가져오기</b>(ZIP/RAR/7Z/TAR), <b>패키지 설치</b>(.jgp) 중 하나를 선택합니다.</li>
-            <li>실행 파일(EXE/SH/PY/HTML)을 고르고 이름·버전·아이콘을 확인합니다.</li>
+            <li>게임 폴더를 분석하면 MV/MZ의 <code>www/index.html</code> 또는 XP/VX/VX Ace의 RGSS 데이터가 자동 선택됩니다. 일반 Windows <code>.exe</code>는 브라우저에서 직접 실행되지 않습니다.</li>
             <li>게임 아이콘을 누르면 실행, 길게 누르거나 ⋮ 버튼을 누르면 게임 메뉴가 열립니다.</li>
           </ol>
           <h3 style={{ margin: "16px 0 8px" }}>플레이어</h3>
