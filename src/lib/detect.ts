@@ -111,18 +111,19 @@ export async function detectGame(src: FileSource, fallbackName = ""): Promise<De
     const vxData = find((lc) => /^data\/system\.rvdata$/.test(lc));
     const vxaData = find((lc) => /^data\/system\.rvdata2$/.test(lc) || /^game\.rgss3a$/.test(lc));
     if (xpData || vxData || vxaData) {
-      const exe = pickExe(["game.exe", "game.ini"]);
       const type: GameType = vxaData ? "rpgm_vxace" : vxData ? "rpgm_vx" : "rpgm_xp";
       const tData = await readFirst((lc) => /^data\/system\.r(v)?data2?$/.test(lc), 5);
       const title = tData ? extractRgssTitle(tData) : "";
       return {
         type,
-        execPath: exe ?? (vxaData || vxData || xpData)!,
+        // Game.exe는 Windows 런처일 뿐이다. 웹/WASM과 iOS native 모두
+        // 게임 루트의 RGSS 데이터 또는 압축을 기준으로 엔진을 선택한다.
+        execPath: (vxaData || vxData || xpData)!,
         name: title || readIniTitle(await readText(find((lc) => lc === "game.ini"))) || "",
       };
     }
     // 압축된 스크립트만 있는 경우 (rgssad)
-    const rgssAd = find((lc) => /^game\.rgssad$/.test(lc));
+    const rgssAd = find((lc) => /^game\.rgss(ad|3a)$/.test(lc));
     if (rgssAd) return { type: "rpgm_xp", execPath: rgssAd };
 
     if (swf) {

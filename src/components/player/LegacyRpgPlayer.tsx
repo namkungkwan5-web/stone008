@@ -26,8 +26,10 @@ async function makeGameArchive(game: Game): Promise<Blob> {
     paths.push(...(await listPaths(game.id)).map((item) => normalizePath(item.path)));
   }
   const usablePaths = paths.filter((path) => path && !/\.(exe|dll|so|dylib)$/i.test(path));
-  if (!usablePaths.some((p) => /^data\/system\.rv?data2?$/i.test(p) || /^data\/system\.rxdata$/i.test(p))) {
-    throw new Error("RPG Maker Data/System 파일을 찾지 못했습니다. 게임 루트 폴더를 연결했는지 확인해 주세요.");
+  const hasRgssData = usablePaths.some((p) => /^data\/system\.rv?data2?$/i.test(p) || /^data\/system\.rxdata$/i.test(p));
+  const hasRgssArchive = usablePaths.some((p) => /^game\.rgss(ad|3a)$/i.test(p));
+  if (!hasRgssData && !hasRgssArchive) {
+    throw new Error("RPG Maker Data/System 또는 Game.rgss 압축을 찾지 못했습니다. 게임 루트 폴더를 연결했는지 확인해 주세요.");
   }
   async function* entries(): AsyncGenerator<ZipEntry> {
     for (const path of usablePaths) {
